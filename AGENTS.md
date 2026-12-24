@@ -43,9 +43,7 @@ resource IDs or `DATABASE_URL`. Do not start the dev server during setup.
   running on samples with no database or photo storage yet, and give this message to
   copy and fill in:
 
-  > open-shop` 스킬을 따른다.
-  >  */
-  > export const SETUP_PROMPT = `이 사이트를 내 그림 상점에 맞게 바꿔 줘.
+  > 이 사이트를 내 그림 상점에 맞게 바꿔 줘.
   >
   > 작가 이름이나 상점 이름:
   > 인스타그램 주소:
