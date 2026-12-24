@@ -6,7 +6,7 @@ import { Button } from "@/lib/components/ui/button";
 import { shopInfo } from "@/lib/shop-info";
 import type { StorefrontView } from "@/lib/storefront";
 import { storefrontText as text } from "@/lib/ui-text";
-import { clockAt } from "./clock";
+import { clockAt, positionAt } from "./clock";
 
 /**
  * 저녁에서 새벽으로 옆으로 흐르는 긴 그림. 이름은 하늘에 멈춰 있고 그림만 지나간다.
@@ -19,24 +19,26 @@ export function NightWalk({ banners }: { banners: StorefrontView["banners"] }) {
   const titles = banners.map((banner) => banner.title ?? "");
   const current = Math.min(Math.round(position), banners.length - 1);
 
-  const width = () =>
-    rail.current?.querySelector<HTMLElement>("[data-panel]")?.offsetWidth ?? 0;
+  /** 장마다 맨 앞에 올 때의 스크롤 자리. 끝까지 넘겨도 맨 앞에 오지 못하는 장은 끝에 맞춘다. */
+  function stops() {
+    const el = rail.current;
+    if (!el) return [];
+    const end = el.scrollWidth - el.clientWidth;
+    const panels = [...el.querySelectorAll<HTMLElement>("[data-panel]")];
+    return panels.map((panel, index) =>
+      index === panels.length - 1 ? end : Math.min(panel.offsetLeft, end),
+    );
+  }
   function go(index: number) {
     rail.current?.scrollTo({
-      left: index * width(),
+      left: stops()[index],
       behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
         ? "instant"
         : "smooth",
     });
   }
-  function track() {
-    const el = rail.current;
-    const panel = width();
-    if (!el || !panel) return;
-    // 끝까지 넘기면 마지막 장이 다 보이지 않아도 마지막 시각에 닿게 한다.
-    const reach = el.scrollWidth - el.clientWidth;
-    setPosition(reach > 0 ? (el.scrollLeft / reach) * (banners.length - 1) : 0);
-  }
+  const track = () =>
+    setPosition(positionAt(stops(), rail.current?.scrollLeft ?? 0));
   // 마우스로 잡고 끌 수 있게 한다. 손가락은 브라우저가 알아서 넘긴다.
   const start = (event: PointerEvent) => {
     if (event.pointerType !== "mouse" || event.button !== 0) return;

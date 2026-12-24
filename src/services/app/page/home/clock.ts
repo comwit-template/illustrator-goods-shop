@@ -31,3 +31,14 @@ export function clockAt(titles: string[], position: number): string {
   const pad = (value: number) => String(value).padStart(2, "0");
   return `${pad(Math.floor(total / 60) % 24)}:${pad(total % 60)}`;
 }
+
+/** 스크롤한 만큼을 몇 번째 장쯤인지로 바꾼다. `stops` 는 장마다 맨 앞에 오는 자리다. */
+export function positionAt(stops: number[], left: number): number {
+  let index = stops.length - 1;
+  while (index > 0 && left < stops[index]) index--;
+  const from = stops[index] ?? 0;
+  const next = stops[index + 1];
+  return next === undefined || next <= from
+    ? Math.max(index, 0)
+    : index + Math.min(1, Math.max(0, left - from) / (next - from));
+}

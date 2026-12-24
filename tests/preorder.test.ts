@@ -18,7 +18,7 @@ import {
   type RoundView,
 } from "@/lib/commerce";
 import { addDays, fromKst, kstDay, kstTime } from "@/lib/kst";
-import { clockAt } from "@/services/app/page/home/clock";
+import { clockAt, positionAt } from "@/services/app/page/home/clock";
 import {
   sampleCart,
   sampleCatalog,
@@ -220,6 +220,15 @@ describe("긴 그림의 시각", () => {
     expect(clockAt(titles, 1.6)).toBe("00:00");
     expect(clockAt(titles, 2)).toBe("01:20");
     expect(clockAt(titles, 9)).toBe("05:20");
+  });
+  it("장이 맨 앞에 오면 그 장의 시각이 되고, 끝까지 넘기면 마지막 시각이 된다", () => {
+    const stops = [0, 900, 1800, 2200];
+    expect(stops.map((left) => positionAt(stops, left))).toEqual([0, 1, 2, 3]);
+    expect(positionAt(stops, 450)).toBe(0.5);
+    expect(positionAt(stops, 2100)).toBe(2.75);
+    // 넓은 화면에서는 뒤의 장들이 같은 자리에 멈춘다.
+    expect(positionAt([0, 300, 300, 300], 300)).toBe(3);
+    expect(positionAt([], 0)).toBe(0);
   });
   it("시각이 아닌 제목이면 가까운 장의 제목을 보여 준다", () => {
     expect(clockAt(["저녁", "22:00"], 0.2)).toBe("저녁");
