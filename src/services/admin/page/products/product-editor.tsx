@@ -30,10 +30,12 @@ import {
 } from "@/lib/components/ui/accordion";
 import type { CategoryView, ProductInput } from "@/lib/commerce";
 import { DetailEditor } from "./detail-editor";
+import { RoundEditor } from "./round-editor";
 export type ProductEditorProps = {
   open: boolean;
   draft: ProductInput;
   categories: CategoryView[];
+  waiting?: number;
   busy: boolean;
   error: string | null;
   images?: ReactNode;
@@ -41,6 +43,7 @@ export type ProductEditorProps = {
   onAddSku(): void;
   onRemoveSku(index: number): void;
   onSave(): void;
+  onCopyPhones?(): void;
   onClose(): void;
 };
 export function ProductEditor(props: ProductEditorProps) {
@@ -136,6 +139,12 @@ export function ProductEditor(props: ProductEditorProps) {
               </Select>
             </TextField>
           </div>
+          <RoundEditor
+            rounds={d.rounds ?? []}
+            waiting={props.waiting}
+            onChange={(rounds) => props.onChange({ ...d, rounds })}
+            onCopyPhones={props.onCopyPhones}
+          />
           <section className="space-y-4">
             <div className="flex items-center justify-between">
               <h2 className="text-title-lg">SKU와 옵션</h2>

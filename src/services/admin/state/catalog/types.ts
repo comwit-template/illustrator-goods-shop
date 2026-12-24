@@ -16,6 +16,8 @@ export type CatalogState = {
   filter: ListFilter;
   page: number;
   draft: ProductInput;
+  /** 편집 중인 상품의 알림 신청 수. */
+  waiting: number;
   editorOpen: boolean;
   isSaving: boolean;
   error: string | null;
@@ -33,6 +35,8 @@ export type CatalogActions = {
   addImage(image: ImageAsset): void;
   removeImage(index: number): void;
   save(): Promise<void>;
+  /** 알림을 신청한 번호를 클립보드에 한 줄씩 복사한다. */
+  copyWaitingPhones(): Promise<void>;
   archive(id: string): Promise<void>;
   saveCategory(input: CategoryInput): Promise<void>;
 };

@@ -3,6 +3,7 @@ import { getPaymentConfiguration } from "@/server/payments";
 import { atomic, type AddStatement } from "./atomic";
 import {
   and,
+  asc,
   count,
   desc,
   eq,
@@ -26,7 +27,12 @@ import {
   shipments,
   skus,
 } from "@/server/db/schema";
-import type { CheckoutInput, ListFilter, ShipmentInput } from "@/lib/commerce";
+import {
+  shippingFeeOf,
+  type CheckoutInput,
+  type ListFilter,
+  type ShipmentInput,
+} from "@/lib/commerce";
 import {
   audit,
   ensure,
@@ -37,6 +43,7 @@ import {
   updated,
   type Executor,
 } from "./commerce-support";
+import { findByIds, requireOpen } from "./preorders";
 import { uuid } from "./id";
 import { enqueue } from "./notifications";
 import type { PageRequest } from "./types";
@@ -92,7 +99,11 @@ export async function findById(id: string, customerId?: string) {
         .from(refunds)
         .where(eq(refunds.orderId, id))
         .orderBy(desc(refunds.createdAt)),
-      db.select().from(shipments).where(eq(shipments.orderId, id)),
+      db
+        .select()
+        .from(shipments)
+        .where(eq(shipments.orderId, id))
+        .orderBy(asc(shipments.shippedAt)),
       db
         .select()
         .from(auditLogs)
@@ -100,12 +111,19 @@ export async function findById(id: string, customerId?: string) {
         .orderBy(desc(auditLogs.createdAt))
         .limit(100),
     ]);
+  const rounds = await findByIds(
+    db,
+    items.flatMap((item) => item.preorderId ?? []),
+  );
   return {
     ...order,
-    items,
+    items: items.map((item) => ({
+      ...item,
+      round: (item.preorderId && rounds.get(item.preorderId)) || null,
+    })),
     payment: paymentRows[0] ?? null,
     refunds: refundRows,
-    shipment: shipmentRows[0] ?? null,
+    shipments: shipmentRows,
     history,
   };
 }
@@ -116,6 +134,7 @@ export async function create(
   getPaymentConfiguration();
   const db = await getDb();
   const settings = shopSettings();
+  const delivery = input.delivery ?? "together";
   return atomic(async (tx, add) => {
     const [old] = await tx
       .select()
@@ -138,6 +157,7 @@ export async function create(
         .where(eq(orderItems.orderId, old.id));
       ensure(
         old.shippingAddress === JSON.stringify(input.address) &&
+          old.delivery === delivery &&
           oldItems.length === input.items.length &&
           oldItems.every((i) =>
             input.items.some(
@@ -168,6 +188,19 @@ export async function create(
       rows.length === input.items.length,
       "판매 중인 SKU만 주문할 수 있습니다.",
     );
+    // 예약 판매 상품은 지금 열린 예약에서만, 한도 안에서만 주문을 받는다.
+    const rounds = await requireOpen(
+      tx,
+      input.items.map((item) => {
+        const { product } = rows.find((r) => r.sku.id === item.skuId)!;
+        return {
+          productId: product.id,
+          name: product.name,
+          quantity: item.quantity,
+        };
+      }),
+      customer.id,
+    );
     let subtotal = 0;
     for (const item of input.items) {
       const row = rows.find((r) => r.sku.id === item.skuId)!;
@@ -185,16 +218,26 @@ export async function create(
         subtotal <= 1_000_000_000,
       "결제 가능한 주문 금액을 초과했습니다.",
     );
-    const shippingFee =
-      subtotal >= settings.freeShippingThreshold ? 0 : settings.shippingFee;
+    const shippingFee = shippingFeeOf(
+      rows.map(({ product }) => ({
+        shipsOn: rounds.get(product.id)?.shipsOn ?? null,
+      })),
+      delivery,
+      subtotal,
+      settings,
+    );
     ensure(
       input.expectedTotal === undefined ||
         input.expectedTotal === subtotal + shippingFee,
       "결제 금액이 변경됐습니다. 장바구니를 새로고침해 주세요.",
     );
     const id = uuid();
+    // 마감 시각까지 결제를 시작하지 않으면 주문이 만료된다. 그래서 마감 뒤에는 결제도 되지 않는다.
     const expiresAt = new Date(
-      Date.now() + settings.reservationMinutes * 60_000,
+      Math.min(
+        Date.now() + settings.reservationMinutes * 60_000,
+        ...[...rounds.values()].map((round) => Date.parse(round.closesAt)),
+      ),
     );
     const order: typeof orders.$inferSelect = {
       id,
@@ -202,6 +245,7 @@ export async function create(
       customerId: customer.id,
       customerEmail: customer.email,
       requestKey: input.requestKey,
+      delivery,
       subtotal,
       shippingFee,
       total: subtotal + shippingFee,
@@ -235,6 +279,7 @@ export async function create(
           id: uuid(),
           orderId: id,
           skuId: item.skuId,
+          preorderId: rounds.get(row.product.id)?.id ?? null,
           productName: row.product.name,
           skuCode: row.sku.code,
           options: row.sku.options,
@@ -444,27 +489,33 @@ export async function ship(input: ShipmentInput, actorId: string) {
       .from(payments)
       .where(eq(payments.orderId, input.orderId));
     ensure(!payment.pendingRefundId, "진행 중인 환불을 먼저 확인해주세요.");
-    const remainingItems = await tx
+    const waiting = await tx
       .select({ id: orderItems.id })
       .from(orderItems)
       .where(
         and(
           eq(orderItems.orderId, input.orderId),
+          isNull(orderItems.shipmentId),
           sql`${orderItems.refundedQuantity} < ${orderItems.quantity}`,
         ),
-      )
-      .limit(1);
+      );
     ensure(
-      remainingItems.length,
-      "모든 상품이 환불된 주문은 발송할 수 없습니다.",
-    );
-    ensure(
-      order.fulfillmentStatus === "unfulfilled",
+      ["unfulfilled", "partially_shipped"].includes(order.fulfillmentStatus),
       "이미 발송한 주문입니다.",
     );
+    ensure(waiting.length, "모든 상품이 환불된 주문은 발송할 수 없습니다.");
+    // 나눠 보내는 주문은 상자마다 송장을 하나씩 넣는다. 고르지 않으면 남은 것을 모두 보낸다.
+    const sending = input.itemIds
+      ? [...new Set(input.itemIds)]
+      : waiting.map((item) => item.id);
+    ensure(
+      sending.every((id) => waiting.some((item) => item.id === id)),
+      "아직 보내지 않은 상품만 고를 수 있습니다.",
+    );
+    const shipmentId = uuid();
     add(
       tx.insert(shipments).values({
-        id: uuid(),
+        id: shipmentId,
         orderId: input.orderId,
         carrier: input.carrier,
         trackingNumber: input.trackingNumber,
@@ -474,11 +525,21 @@ export async function ship(input: ShipmentInput, actorId: string) {
     );
     add(
       tx
+        .update(orderItems)
+        .set({ shipmentId, ...updated() })
+        .where(inArray(orderItems.id, sending)),
+    );
+    add(
+      tx
         .update(orders)
-        .set({ fulfillmentStatus: "shipped", ...updated() })
+        .set({
+          fulfillmentStatus:
+            sending.length === waiting.length ? "shipped" : "partially_shipped",
+          ...updated(),
+        })
         .where(eq(orders.id, input.orderId)),
     );
-    enqueue(tx, add, "shipped", order, input);
+    enqueue(tx, add, "shipped", order, { ...input, shipmentId });
     add(
       audit(tx, actorId, "shipment.created", input.orderId, {
         carrier: input.carrier,
@@ -497,9 +558,21 @@ export async function deliver(orderId: string, actorId: string) {
         and(
           eq(orders.id, orderId),
           eq(orders.status, "confirmed"),
-          eq(orders.fulfillmentStatus, "shipped"),
+          inArray(orders.fulfillmentStatus, ["partially_shipped", "shipped"]),
         ),
       );
+    const [unsent] = await tx
+      .select({ id: orderItems.id })
+      .from(orderItems)
+      .where(
+        and(
+          eq(orderItems.orderId, orderId),
+          isNull(orderItems.shipmentId),
+          sql`${orderItems.refundedQuantity} < ${orderItems.quantity}`,
+        ),
+      )
+      .limit(1);
+    ensure(!unsent, "아직 보내지 않은 상품이 있습니다.");
     add(
       tx
         .update(orders)

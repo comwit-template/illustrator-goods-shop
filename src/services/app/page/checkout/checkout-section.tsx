@@ -21,7 +21,7 @@ export function CheckoutSection() {
     cart: member ? s.cart.load(member.id) : s.cart,
     busy: s.isSaving || s.cart.isLoading,
   }));
-  const { items = [], total = 0, shippingFee: shipping = 0 } = cart.data ?? {};
+  const { items = [], total = 0, delivery = "together" } = cart.data ?? {};
   const { actions, pending, error, widget } = useCheckout((s) => ({
     actions: s.actions,
     widget: member ? s.widget.load(member.id) : s.widget,
@@ -46,14 +46,14 @@ export function CheckoutSection() {
     );
   if (!items.length)
     return (
-      <div className="mx-auto max-w-xl space-y-5 px-5 py-12">
+      <div className="shop-section sh-order space-y-5">
         <Link href="/cart">장바구니로 돌아가기</Link>
       </div>
     );
   return (
-    <section className="mx-auto max-w-xl space-y-5 px-5 py-12">
-      <h1 className="text-display-sm">주문서</h1>
-      <OrderLines items={items} shippingFee={shipping} />
+    <section className="shop-section sh-order space-y-5">
+      <h1 className="shop-page-title">주문서</h1>
+      {cart.data && <OrderLines cart={cart.data} />}
       {widget.isLoading ? (
         <p>결제 설정을 확인하고 있습니다.</p>
       ) : !widget.data ? (
@@ -91,6 +91,7 @@ export function CheckoutSection() {
               const payload = JSON.stringify({
                 items,
                 address: result.data,
+                delivery,
                 total,
               });
               if (request.current.payload !== payload)
@@ -101,6 +102,7 @@ export function CheckoutSection() {
                   quantity,
                 })),
                 expectedTotal: total,
+                delivery,
                 address: result.data,
                 requestKey: request.current.key,
               });

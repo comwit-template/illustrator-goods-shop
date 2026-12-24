@@ -8,4 +8,7 @@ export const cart = {
       throw new Error("수량을 확인해주세요.");
     db.cart[skuId] = quantity;
   }),
+  setDelivery: mockApi<CartAPI["setDelivery"]>((db, delivery) => {
+    db.delivery = delivery;
+  }),
 } satisfies CartAPI;

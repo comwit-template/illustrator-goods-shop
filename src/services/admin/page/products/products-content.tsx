@@ -26,6 +26,7 @@ export function ProductsContent() {
     categories: s.categories.load(),
     filter: s.filter,
     draft: s.draft,
+    waiting: s.waiting,
     editorOpen: s.editorOpen,
     isSaving: s.isSaving,
     error: s.error,
@@ -54,6 +55,8 @@ export function ProductsContent() {
       <ProductEditor
         open={catalog.editorOpen}
         draft={catalog.draft}
+        waiting={catalog.waiting}
+        onCopyPhones={() => void catalog.actions.copyWaitingPhones()}
         categories={catalog.categories.data}
         busy={catalog.isSaving}
         error={catalog.error}

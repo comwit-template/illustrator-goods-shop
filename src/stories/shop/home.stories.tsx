@@ -1,11 +1,7 @@
 /* oxlint-disable custom/kebab-case-filename -- Storybook CSF convention. */
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, userEvent, within } from "storybook/test";
-import { Suspense } from "react";
-import Home, {
-  NewArrivals,
-  NewArrivalsSkeleton,
-} from "@/services/app/page/home";
+import Home from "@/services/app/page/home";
 import TopLevelLayout from "@/app/(app)/(top-level)/layout";
 import { product, sampleStore } from "../fixtures";
 const meta = {
@@ -13,13 +9,7 @@ const meta = {
   parameters: { nextjs: { navigation: { pathname: "/" } } },
   render: () => (
     <TopLevelLayout>
-      <Home
-        newArrivals={
-          <Suspense fallback={<NewArrivalsSkeleton />}>
-            <NewArrivals />
-          </Suspense>
-        }
-      />
+      <Home />
     </TopLevelLayout>
   ),
 } satisfies Meta;
@@ -68,18 +58,28 @@ function exampleBanner(alt: string, color: string, href: string) {
   };
 }
 export const ManagedBanners: Story = {
-  name: "관리자 배너 순서와 노출",
+  name: "관리자 그림 순서와 노출",
   parameters: {
     apiMock: {
       data: {
         storefront: {
           banners: [
-            exampleBanner("첫 배너", "#354a63", "/products"),
+            {
+              ...exampleBanner("첫 배너", "#354a63", "/products"),
+              title: "18:40",
+            },
             {
               ...exampleBanner("비공개 배너", "#323232", "/products"),
               enabled: false,
             },
-            exampleBanner("두 번째 배너", "#455749", "/products/" + product.id),
+            {
+              ...exampleBanner(
+                "두 번째 배너",
+                "#455749",
+                "/products/" + product.id,
+              ),
+              title: "22:00",
+            },
           ],
           collections: [],
         },
@@ -89,12 +89,13 @@ export const ManagedBanners: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const region = within(
-      await canvas.findByRole("region", { name: "스토어 배너" }),
+      await canvas.findByRole("region", {
+        name: "저녁에서 새벽까지 이어진 그림",
+      }),
     );
     await expect(region.getAllByRole("img")).toHaveLength(2);
     await expect(region.queryByAltText("비공개 배너")).toBeNull();
-    await userEvent.click(region.getByRole("button", { name: "다음 배너" }));
-    await expect(await region.findByText("2 / 2")).toBeVisible();
+    await userEvent.click(region.getByRole("button", { name: /^22:00/ }));
     await expect(
       region.getByRole("link", { name: "두 번째 배너" }),
     ).toHaveAttribute("href", "/products/" + product.id);

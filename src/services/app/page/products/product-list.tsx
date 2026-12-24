@@ -14,22 +14,27 @@ export function ProductList({ params }: { params: URLSearchParams }) {
   const page = Number.isInteger(raw) && raw > 0 && raw <= 100_000 ? raw : 1;
   const catalog = useCatalog((state) => ({
     list: state.list.suspend({
-      filter: { ...state.filter, categoryId, search },
+      filter: {
+        ...state.filter,
+        categoryId,
+        search,
+        ...(params.get("sale") === "ready" ? { sale: "ready" as const } : {}),
+      },
       pageable: { page, limit: 20 },
     }),
     actions: state.actions,
   }));
   const list = catalog.list;
+  const items = list.data.items;
 
   if (list.isError)
     return <p className="mt-8 text-body text-destructive">{list.error}</p>;
-  if (list.data.items.length === 0)
+  if (items.length === 0)
     return <EmptyState className="mt-8" title={storefrontText.empty} />;
-
   return (
     <>
-      <ul aria-busy={list.isFetching} className="shop-product-grid">
-        {list.data.items.map((product) => (
+      <ul aria-busy={list.isFetching} className="shop-product-grid sh-four">
+        {items.map((product) => (
           <li key={product.id}>
             <ProductCard product={product} />
           </li>

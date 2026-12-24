@@ -1,9 +1,10 @@
 import type { CatalogAPI } from "@/services/app/api/catalog";
+import { onSale } from "../commerce";
 import { list, mockApi } from "../runtime";
 export const catalog = {
-  findAll: mockApi<CatalogAPI["findAll"]>((db, filter, page) =>
+  findAll: mockApi<CatalogAPI["findAll"]>((db, { sale, ...filter }, page) =>
     list(
-      db.products.filter(
+      (sale ? onSale(db, sale) : db.products).filter(
         (p) =>
           p.status === "active" &&
           (!filter.categoryId || p.categoryId === filter.categoryId),

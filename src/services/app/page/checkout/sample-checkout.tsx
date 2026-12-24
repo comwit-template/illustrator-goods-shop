@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useCart } from "@/services/app/state/cart";
 import { useCheckout } from "@/services/app/state/checkout";
 import { useUser } from "@/services/app/state/user";
+import { useHydrated } from "@/lib/use-hydrated";
 import { Button } from "@/lib/components/ui/button";
 import { OrderLines } from "./order-lines";
 
@@ -19,21 +20,20 @@ export function SampleCheckout() {
     actions: s.actions,
     pending: s.isSaving,
   }));
-  if (!cart.data) return null;
+  // 장바구니는 이 브라우저에만 있으므로 서버가 그린 첫 화면과 맞춘 다음에 그린다.
+  const hydrated = useHydrated();
+  if (!hydrated || !cart.data) return null;
   if (!cart.data.items.length)
     return (
-      <div className="mx-auto max-w-xl space-y-5 px-5 py-12">
+      <div className="shop-section sh-order space-y-5">
         <Link href="/cart">장바구니로 돌아가기</Link>
       </div>
     );
   return (
-    <section className="mx-auto max-w-xl space-y-5 px-5 py-12">
-      <h1 className="text-display-sm">주문서</h1>
-      <OrderLines
-        items={cart.data.items}
-        shippingFee={cart.data.shippingFee}
-      />
-      <p className="rounded-card bg-muted p-4 text-body-sm">
+    <section className="shop-section sh-order space-y-5">
+      <h1 className="shop-page-title">주문서</h1>
+      <OrderLines cart={cart.data} />
+      <p className="bg-muted p-4 text-body-sm">
         견본 상점이라 실제로 결제되거나 배송되지 않아요. 주문은 이 브라우저에만
         남아요.
       </p>

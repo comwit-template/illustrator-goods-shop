@@ -70,6 +70,47 @@ export const DetailPage: Story = {
     );
   },
 };
+export const Rounds: Story = {
+  name: "예약 판매 고치기",
+  parameters: { apiMock: { data: sampleStore } },
+  play: async ({ canvasElement }) => {
+    const sample = sampleStore.products.find(({ rounds }) => rounds.length)!;
+    await userEvent.click(
+      await within(canvasElement).findByRole("button", {
+        name: `${sample.name} 수정`,
+      }),
+    );
+    const dialog = within(
+      await within(canvasElement.ownerDocument.body).findByRole("dialog"),
+    );
+    await userEvent.click(
+      await dialog.findByRole("button", { name: "예약 추가" }),
+    );
+    const added = within(
+      dialog.getByRole("group", { name: `예약 ${sample.rounds.length + 1}` }),
+    );
+    await userEvent.type(
+      added.getByRole("spinbutton", { name: "한 사람 최대" }),
+      "2",
+    );
+    await userEvent.click(dialog.getByRole("button", { name: "저장" }));
+    await waitFor(() =>
+      expect(adminCatalog.save).toHaveBeenCalledWith(
+        expect.objectContaining({
+          rounds: [
+            ...sample.rounds.map(({ opensAt }) =>
+              expect.objectContaining({ opensAt }),
+            ),
+            expect.objectContaining({
+              customerLimit: 2,
+              step: null,
+            }),
+          ],
+        }),
+      ),
+    );
+  },
+};
 export const Empty: Story = {
   name: "빈 화면",
   parameters: { apiMock: { mode: "empty" } },

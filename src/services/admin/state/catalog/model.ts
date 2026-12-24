@@ -17,6 +17,7 @@ export const freshDraft = (): ProductInput => ({
   status: "draft",
   images: [],
   detail: emptyProductDetail(),
+  rounds: [],
   skus: [{ code: "", price: 0, options: [], active: true }],
 });
 export const catalog = model<CatalogState>({
@@ -32,6 +33,7 @@ export const catalog = model<CatalogState>({
   filter: { search: "", status: "" },
   page: 1,
   draft: freshDraft(),
+  waiting: 0,
   editorOpen: false,
   isSaving: false,
   error: null,

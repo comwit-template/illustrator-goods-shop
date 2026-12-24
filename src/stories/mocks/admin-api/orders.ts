@@ -14,15 +14,21 @@ export const adminOrders = {
     });
   }),
   ship: mockApi<AdminOrdersAPI["ship"]>((db, input) => {
-    Object.assign(findItem(db.orders, input.orderId), {
-      fulfillmentStatus: "shipped",
-      fulfillmentLabel: "배송 중",
-      shipment: {
-        carrier: input.carrier,
-        trackingNumber: input.trackingNumber,
-        statusLabel: "배송 중",
-      },
+    const order = findItem(db.orders, input.orderId);
+    const id = crypto.randomUUID();
+    for (const item of order.items)
+      if (!input.itemIds || input.itemIds.includes(item.id))
+        item.shipmentId = id;
+    order.shipments.push({
+      id,
+      carrier: input.carrier,
+      trackingNumber: input.trackingNumber,
+      status: "shipped",
+      statusLabel: "배송 중",
     });
+    const all = order.items.every((item) => item.shipmentId);
+    order.fulfillmentStatus = all ? "shipped" : "partially_shipped";
+    order.fulfillmentLabel = all ? "배송 중" : "일부 발송";
   }),
   deliver: mockApi<AdminOrdersAPI["deliver"]>((db, id) => {
     const order = findItem(db.orders, id);
@@ -30,7 +36,7 @@ export const adminOrders = {
       fulfillmentStatus: "delivered",
       fulfillmentLabel: "배송 완료",
     });
-    if (order.shipment) order.shipment.statusLabel = "배송 완료";
+    for (const box of order.shipments) box.statusLabel = "배송 완료";
   }),
   refund: mockApi<AdminOrdersAPI["refund"]>((db, input) => {
     const order = findItem(db.orders, input.orderId);

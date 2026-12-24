@@ -23,7 +23,13 @@ import {
   ReferenceValue,
   DateValue,
 } from "@/services/admin/_components/commerce";
-import type { OrderView, RefundInput, ShipmentInput } from "@/lib/commerce";
+import {
+  longDay,
+  parcelsOf,
+  type OrderView,
+  type RefundInput,
+  type ShipmentInput,
+} from "@/lib/commerce";
 import { RefundForm } from "./refund-form";
 import { ShipmentForm } from "./shipment-form";
 export type OrderDetailsProps = {
@@ -39,9 +45,12 @@ export type OrderDetailsProps = {
 export function OrderDetails(props: OrderDetailsProps) {
   const o = props.order;
   const [mode, setMode] = useState<"shipment" | "refund" | null>(null);
+  const unsent = o.items
+    .filter((item) => !item.shipmentId && item.refundableQuantity > 0)
+    .map((item) => ({ ...item, shipsOn: item.round?.shipsOn ?? null }));
   const canShip =
     o.status === "confirmed" &&
-    o.fulfillmentStatus === "unfulfilled" &&
+    unsent.length > 0 &&
     ["paid", "partially_refunded"].includes(o.paymentStatus) &&
     !o.payment?.pendingRefundId;
   const canRefund = Boolean(
@@ -78,6 +87,7 @@ export function OrderDetails(props: OrderDetailsProps) {
           </p>
           <p className="text-caption text-muted-foreground">
             배송비 {o.shippingLabel}
+            {o.delivery === "split" && " · 나눠 받기"}
           </p>
         </div>
       </div>
@@ -108,6 +118,13 @@ export function OrderDetails(props: OrderDetailsProps) {
                 <p className="text-body-sm font-semibold">{item.name}</p>
                 <div className="flex items-center gap-2 text-caption text-muted-foreground">
                   <span>{item.optionLabel}</span>
+                  {item.shipmentId ? (
+                    <span>보냄</span>
+                  ) : (
+                    item.round && (
+                      <span>{longDay(item.round.shipsOn)} 보낼 예정</span>
+                    )
+                  )}
                   <ReferenceValue value={item.skuCode}>SKU</ReferenceValue>
                 </div>
               </div>
@@ -136,7 +153,9 @@ export function OrderDetails(props: OrderDetailsProps) {
             발송
           </Button>
         ) : null}
-        {o.fulfillmentStatus === "shipped" && o.status === "confirmed" ? (
+        {o.shipments.length > 0 &&
+        !unsent.length &&
+        o.status === "confirmed" ? (
           <Button
             size="sm"
             onClick={() => props.onDeliver(o.id)}
@@ -192,6 +211,7 @@ export function OrderDetails(props: OrderDetailsProps) {
         <div className="rounded-card border border-border p-4">
           <ShipmentForm
             orderId={o.id}
+            parcels={parcelsOf(unsent, o.delivery)}
             busy={props.busy}
             onShip={props.onShip}
           />
@@ -222,18 +242,19 @@ export function OrderDetails(props: OrderDetailsProps) {
             {o.address.memo}
           </p>
         ) : null}
-        {o.shipment ? (
-          <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-border pt-2 text-body-sm">
+        {o.shipments.map((box) => (
+          <div
+            key={box.id}
+            className="mt-3 flex flex-wrap items-center gap-2 border-t border-border pt-2 text-body-sm"
+          >
             <Truck
               className="size-4 text-muted-foreground"
               aria-hidden="true"
             />
-            <span>{o.shipment.carrier}</span>
-            <strong className="tabular-nums">
-              {o.shipment.trackingNumber}
-            </strong>
+            <span>{box.carrier}</span>
+            <strong className="tabular-nums">{box.trackingNumber}</strong>
           </div>
-        ) : null}
+        ))}
       </section>
       <Accordion type="multiple">
         {o.refunds.length ? (

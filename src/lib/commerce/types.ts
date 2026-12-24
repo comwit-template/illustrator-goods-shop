@@ -1,5 +1,7 @@
 import type { ImageAsset } from "@/lib/image";
 import type { Address, SkuOption } from "./index";
+import type { RoundView } from "./preorder";
+import type { Delivery } from "./delivery";
 import type { ProductDetail } from "./product-detail";
 export type SkuView = {
   id: string;
@@ -24,6 +26,12 @@ export type ProductView = {
   images: ImageAsset[];
   detail: ProductDetail;
   skus: SkuView[];
+  /** 예약 판매 일정. 비어 있으면 늘 파는 상품이다. */
+  rounds: RoundView[];
+  /** 이 내용을 만든 시각. 화면이 처음 그릴 때 서버와 같은 때를 기준으로 삼는다. */
+  asOf: number;
+  /** 다음에 열 때 알려 달라고 신청한 사람 수. 관리자에게만 준다. */
+  waiting?: number;
   priceLabel: string;
   createdLabel: string;
 };
@@ -64,6 +72,9 @@ export type PaymentView = {
 };
 export type OrderView = OrderSummary & {
   subtotalLabel: string;
+  delivery: Delivery;
+  /** 이 내용을 만든 시각. 진행표가 처음 그릴 때 기준으로 삼는다. */
+  asOf: number;
   shippingFee: number;
   shippingLabel: string;
   address: Address;
@@ -79,6 +90,10 @@ export type OrderView = OrderSummary & {
     refundedQuantity: number;
     refundableQuantity: number;
     image: ImageAsset | null;
+    /** 예약 판매로 산 상품의 차례. 인쇄, 포장, 발송이 어디까지 왔는지 여기서 읽는다. */
+    round: RoundView | null;
+    /** 이 상품을 담아 보낸 상자. 아직 보내지 않았으면 null. */
+    shipmentId: string | null;
   }[];
   payment: PaymentView | null;
   refunds: {
@@ -90,11 +105,13 @@ export type OrderView = OrderSummary & {
     restock: boolean;
     createdLabel: string;
   }[];
-  shipment: {
+  shipments: {
+    id: string;
     carrier: string;
     trackingNumber: string;
+    status: string;
     statusLabel: string;
-  } | null;
+  }[];
   history: { id: string; action: string; createdLabel: string }[];
 };
 export type InventoryView = SkuView & {
@@ -158,8 +175,18 @@ export type CartView = {
     unitPrice: number;
     priceLabel: string;
     purchasable: boolean;
+    rounds: RoundView[];
+    /** 예약 상품을 보내는 날. 바로 보내는 상품이면 null. */
+    shipsOn: string | null;
+    /** 지금 담을 수 있는 가장 많은 수. 재고와 예약 수량 한도 가운데 작은 쪽이다. */
+    limit: number;
   }[];
+  asOf: number;
   subtotal: number;
+  delivery: Delivery;
+  /** 받는 방법마다 내는 배송비. */
+  fees: Record<Delivery, number>;
+  /** 고른 방법의 배송비. */
   shippingFee: number;
   total: number;
   totalLabel: string;

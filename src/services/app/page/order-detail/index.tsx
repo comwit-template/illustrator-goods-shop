@@ -1,7 +1,19 @@
 "use client";
+import {
+  cancelUntil,
+  longDay,
+  parcelsOf,
+  stepAt,
+  type OrderView,
+} from "@/lib/commerce";
+import { kstDay } from "@/lib/kst";
+import { commerceText } from "@/lib/ui-text";
 import { useOrders } from "@/services/app/state/orders";
 import { Button } from "@/lib/components/ui/button";
 import { Alert } from "@/lib/components/ui/alert";
+import { parcelTitle } from "@/services/app/_components/delivery-choice";
+import { Steps } from "@/services/app/_components/steps";
+import { useNow } from "@/services/app/_components/use-now";
 export { OrderDetailSkeleton } from "./skeleton";
 export default function OrderDetail({ orderId }: { orderId: string }) {
   const state = useOrders((s) => ({
@@ -11,6 +23,7 @@ export default function OrderDetail({ orderId }: { orderId: string }) {
     actions: s.actions,
   }));
   const order = state.detail.data;
+  const now = useNow(order?.asOf ?? 0);
   if (state.detail.isError)
     return (
       <Alert tone="destructive">
@@ -24,38 +37,24 @@ export default function OrderDetail({ orderId }: { orderId: string }) {
         주문을 불러오는 중…
       </p>
     );
+  const over = ["cancelled", "expired"].includes(order.status);
+  const cancelDays = over
+    ? []
+    : order.items.flatMap(({ round, shipmentId }) =>
+        round && !shipmentId ? [cancelUntil(round)] : [],
+      );
+  const cancelDay = cancelDays.toSorted()[0];
   return (
-    <main className="shop-section">
+    <main className="shop-section sh-narrow">
       <h1 className="shop-page-title">주문 상세</h1>
       <p>
-        {order.number} · {order.createdLabel}
+        {order.displayNumber ?? order.number} · {order.createdLabel}
       </p>
-      <p className="mt-3">
+      <p className="sh-status">
         {order.statusLabel} · {order.paymentLabel} · {order.fulfillmentLabel}
       </p>
-      <ul className="shop-cart-list">
-        {order.items.map((item) => (
-          <li key={item.id}>
-            {item.image && (
-              <img
-                src={item.image.thumb ?? item.image.url}
-                width={item.image.width}
-                height={item.image.height}
-                alt=""
-                className="w-20"
-              />
-            )}
-            <div>
-              <h2>{item.name}</h2>
-              <p>
-                {item.optionLabel} · {item.quantity}개
-              </p>
-              <strong>{item.priceLabel}</strong>
-            </div>
-          </li>
-        ))}
-      </ul>
-      <dl className="my-8 grid gap-3">
+      <Parcels order={order} now={now} />
+      <dl className="sh-totals">
         <div>
           <dt>상품 금액</dt>
           <dd>{order.subtotalLabel}</dd>
@@ -64,7 +63,7 @@ export default function OrderDetail({ orderId }: { orderId: string }) {
           <dt>배송비</dt>
           <dd>{order.shippingLabel}</dd>
         </div>
-        <div>
+        <div data-total>
           <dt>총 결제금액</dt>
           <dd>{order.totalLabel}</dd>
         </div>
@@ -74,18 +73,14 @@ export default function OrderDetail({ orderId }: { orderId: string }) {
             {order.address.address} {order.address.detail}
           </dd>
         </div>
-        {order.shipment && (
-          <div>
-            <dt>배송 조회</dt>
-            <dd>
-              {order.shipment.carrier} {order.shipment.trackingNumber} ·{" "}
-              {order.shipment.statusLabel}
-            </dd>
-          </div>
-        )}
       </dl>
+      {cancelDay && cancelDay >= kstDay(new Date(now)) && (
+        <p className="sh-cancel">
+          예약 상품은 {longDay(cancelDay)}까지 연락 주시면 바로 취소돼요.
+        </p>
+      )}
       {state.error && <Alert tone="destructive">{state.error}</Alert>}
-      {order.paymentStatus === "unpaid" && order.status !== "cancelled" && (
+      {order.paymentStatus === "unpaid" && !over && (
         <Button
           variant="outline"
           disabled={state.busy}
@@ -96,4 +91,96 @@ export default function OrderDetail({ orderId }: { orderId: string }) {
       )}
     </main>
   );
+}
+
+/**
+ * 상자마다 상품과 지금 단계를 보여 준다. 보낸 상품은 송장으로, 보내지 않은 상품은 보내는 날로 묶는다.
+ * 만드는 날짜가 같은 예약 상품은 진행표를 하나로 합친다.
+ */
+function Parcels({ order, now }: { order: OrderView; now: number }) {
+  const lines = order.items.map((item) => ({
+    ...item,
+    shipsOn: item.round?.shipsOn ?? null,
+  }));
+  const groups = [
+    ...order.shipments.map((box) => ({
+      key: box.id,
+      box,
+      title: `${box.carrier} ${box.trackingNumber}`,
+      items: lines.filter((line) => line.shipmentId === box.id),
+    })),
+    ...parcelsOf(
+      lines.filter((line) => !line.shipmentId),
+      order.delivery,
+    ).map(({ shipsOn, items }) => ({
+      key: shipsOn ?? "ready",
+      box: null,
+      title: parcelTitle(shipsOn),
+      items,
+    })),
+  ].filter(({ items }) => items.length);
+  return groups.map(({ key, box, title, items }) => {
+    const rounds = items.flatMap(({ round }) => round ?? []);
+    const plans = [
+      ...new Map(
+        rounds.map((round) => [
+          [
+            round.closesAt,
+            round.printsOn,
+            round.packsOn,
+            round.shipsOn,
+            round.step,
+            round.note,
+          ].join(),
+          round,
+        ]),
+      ).values(),
+    ];
+    return (
+      <section key={key} className="sh-parcel">
+        <h2>
+          {title}
+          {box && <small>{box.statusLabel}</small>}
+        </h2>
+        {plans.map((round) => (
+          <div key={round.id} className="sh-parcel-steps">
+            {plans.length > 1 && (
+              <p>{items.find((item) => item.round === round)?.name}</p>
+            )}
+            <Steps
+              round={round}
+              now={now}
+              shipped={Boolean(box)}
+              sentence={stepAt(round, now) !== null}
+            />
+          </div>
+        ))}
+        <ul className="shop-cart-list">
+          {items.map((item) => (
+            <li key={item.id}>
+              {item.image && (
+                <img
+                  src={item.image.thumb ?? item.image.url}
+                  width={item.image.width}
+                  height={item.image.height}
+                  alt=""
+                />
+              )}
+              <div>
+                <h3>{item.name}</h3>
+                <p>
+                  {item.optionLabel !== commerceText.defaultOption &&
+                    `${item.optionLabel} · `}
+                  {item.quantity}개
+                  {item.refundedQuantity > 0 &&
+                    ` · 환불 ${item.refundedQuantity}개`}
+                </p>
+              </div>
+              <span>{item.priceLabel}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    );
+  });
 }

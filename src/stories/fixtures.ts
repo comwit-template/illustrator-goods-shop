@@ -27,6 +27,8 @@ export const product: ProductView = {
   statusLabel: "판매 중",
   images: [],
   detail: emptyProductDetail(),
+  rounds: [],
+  asOf: Date.parse("2026-10-14T09:00:00+09:00"),
   createdLabel: kstCompactDateTime(new Date("2026-10-14T09:00:00+09:00")),
   priceLabel: formatPriceRange([29000]),
   skus: [
@@ -94,6 +96,8 @@ export const order: OrderView = {
   createdLabel: kstCompactDateTime(new Date("2026-10-14T10:00:00+09:00")),
   expiresLabel: kstCompactDateTime(new Date("2026-10-14T10:30:00+09:00")),
   subtotalLabel: formatMoney(58000),
+  delivery: "together",
+  asOf: Date.parse("2026-10-14T10:00:00+09:00"),
   shippingFee: 0,
   shippingLabel: "0원",
   address: {
@@ -117,11 +121,13 @@ export const order: OrderView = {
       refundedQuantity: 0,
       refundableQuantity: 2,
       image: null,
+      round: null,
+      shipmentId: null,
     },
   ],
   payment,
   refunds: [],
-  shipment: null,
+  shipments: [],
   history: [
     {
       id: "history-1",
@@ -170,11 +176,24 @@ export const sampleStore = {
   })),
   categories: sampleData.categories,
   storefront: {
-    banners: sampleData.home.banners,
-    collections: sampleData.home.collections.map(({ products, ...section }) => ({
-      ...section,
+    banners: sampleData.home.banners.map(({ spots, ...banner }) => ({
+      ...banner,
+      spots: spots.map(({ product: { id: productId }, ...spot }) => ({
+        ...spot,
+        productId,
+      })),
+    })),
+    artworks: sampleData.home.artworks.map(({ products, ...artwork }) => ({
+      ...artwork,
       productIds: products.map((item) => item.id),
     })),
+    collections: sampleData.home.collections.map(
+      ({ products, ...section }) => ({
+        ...section,
+        productIds: products.map((item) => item.id),
+      }),
+    ),
+    creator: sampleData.home.creator ?? undefined,
   },
   cart: {},
 };

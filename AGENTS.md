@@ -31,9 +31,9 @@ resource IDs or `DATABASE_URL`. Do not start the dev server during setup.
 - `src/lib/shop-mode.ts` decides. Unless `NEXT_PUBLIC_SHOP_MODE=live`,
   `src/services/app/state/source.ts` picks `src/lib/sample-shop`, and the cart and
   orders stay in the visitor's browser. There is no login or payment.
-- Until then, change products, detail pages, banners and home sections in
+- Until then, change products, preorder dates, the long drawing and its windows, the drawings and the artist profile in
   `src/lib/sample-shop/items.ts`, pictures in `public/sample/`, and the shop name,
-  opening hours and business details in `src/lib/shop-info.ts`.
+  delivery note and business details in `src/lib/shop-info.ts`.
 - Before the first deployment, register `SITE_URL` with `upsert_envs` (Deploy, step 1).
   Share images need it; without it they point to `localhost`.
 - The admin address shows how to connect instead of a login (`ConnectGuide`), with the
@@ -43,17 +43,20 @@ resource IDs or `DATABASE_URL`. Do not start the dev server during setup.
   running on samples with no database or photo storage yet, and give this message to
   copy and fill in:
 
-  > 이 사이트를 우리 가게에 맞게 바꿔 줘.
+  > open-shop` 스킬을 따른다.
+  >  */
+  > export const SETUP_PROMPT = `이 사이트를 내 그림 상점에 맞게 바꿔 줘.
   >
-  > 상호:
-  > 하는 일:
-  > 전화번호와 이메일:
-  > 주소와 영업시간:
-  > 대표 상품과 가격:
-  > 배송비와 무료 배송 기준:
+  > 작가 이름이나 상점 이름:
+  > 인스타그램 주소:
+  > 파는 상품과 가격:
+  > 예약 받을 상품과 마감일, 발송 예정일:
+  > 작가 소개:
+  > 배송비와 포장 방법:
+  > 사업자 정보와 통신판매업 신고번호:
   > 원하는 색이나 분위기:
   >
-  > 빈칸은 나한테 물어봐 줘. 견본으로 들어 있는 이름, 글, 사진, 상품을 이 정보에 맞게 전부 맞춰 줘. 다 되면 데이터베이스와 사진 저장소를 연결해 관리자에서 고칠 수 있게 하고, 실제로 주문을 받게 바꿔서 배포해 줘.
+  > 빈칸은 나한테 물어봐 줘. 견본으로 들어 있는 이름, 글, 그림, 상품을 이 정보에 맞게 전부 맞춰 줘. 다 되면 데이터베이스와 사진 저장소를 연결해 관리자에서 고칠 수 있게 하고, 실제로 주문을 받게 바꿔서 배포해 줘.
 
   Do not repeat it in the same conversation, and skip it once `NEXT_PUBLIC_SHOP_MODE=live`.
 - That message, filled in or not, means the whole `open-shop` skill: check what was given,
@@ -63,12 +66,31 @@ resource IDs or `DATABASE_URL`. Do not start the dev server during setup.
   selling or take orders mean the same skill from its connect step, with the sample as it is.
 - Never add a second sample path or connect sample orders to payment.
 
-## First shop request
+## Preorders (예약 판매)
 
-For the first storefront request in a generated project, use the `shop-setup` skill
-while it is installed. It selects a brand reference, preserves commerce/admin
-behavior, shapes the sample shop and removes only its own bootstrap files
-after successful checks. Do not run that one-time cleanup in this source repository.
+- A preorder is one `preorders` row: opens, closes, prints, packs, ships, step, note,
+  per-customer limit, total limit. A product without one is always on sale and ships now;
+  with one it sells only while it is open.
+- `saleAt` in `src/lib/commerce/preorder.ts` is the only place that decides open or closed,
+  and `stepAt` the only place that decides the current step (주문 모집, 인쇄, 포장, 발송). The
+  server, the screens and the sample all call them. Never compare dates in a component.
+- While a preorder takes orders the step is always 주문 모집. After closing it follows the
+  dates unless the artist picked a `step`; `note` explains a delay. Orders read the step
+  from the preorder row, so a change in the admin reaches every order at once.
+- `requireOpen` in `src/server/repository/preorders.ts` is the check that counts. It runs
+  inside `atomic` for the cart and for orders. An order expires no later than its preorders
+  close, so payment stops at closing time too.
+- `src/lib/commerce/delivery.ts` groups lines into parcels by shipping day and counts the
+  shipping fee. The server total, the cart and the sample all use it. A split order gets one
+  `shipments` row per parcel, linked from `order_items.shipment_id`.
+- Times are stored in UTC and written, read and shown in Korean time through
+  `src/lib/kst.ts`. Never build a date from a local `Date` constructor.
+- Screens take the time from `useNow(asOf)`: the first paint uses the server's time, then the
+  clock runs, so a page left open flips by itself.
+- Sample preorders are day offsets from today (`rounds: [{ days: [-6, 5, 8, 15, 18] }]`), so
+  `sampleData` is computed on every read. Do not cache it in a module variable.
+- The shipping day and the last day for an instant cancellation stay above the payment
+  button (`OrderLines`). Never invent order counts, remaining quantity, discounts or reviews.
 
 ## Development Flow
 
@@ -278,9 +300,9 @@ first-time app setup again. Preserve checkout's layout and payment widget lifecy
 when extending navigation. No migration in `migrations/` is applied by the template;
 `open-shop` applies them once the user has agreed.
 
-A detail page body is `products.detail` (`src/lib/commerce/product-detail.ts`): scenes,
-swatches, facts, table, notice. A home section with an `image` shows it large beside its
-products, so it also serves as a lookbook entry. Whatever a design adds to a screen must
+A detail page body is `products.detail` (`src/lib/commerce/product-detail.ts`): memo
+(the story of the drawing), scenes, swatches, facts, table, notice. A home section with an `image` shows it large beside its
+products. Whatever a design adds to a screen must
 be editable in the admin and copied by `pnpm seed:catalog`.
 
 <!-- comwit:payment-setup -->

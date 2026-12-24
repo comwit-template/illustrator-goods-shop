@@ -20,6 +20,9 @@ vi.mock("@/server/auth", () => ({
 }));
 vi.mock("@/server/repository", () => ({
   CommerceError: class CommerceError extends Error {},
+  alertRepository: {
+    processOpened: async () => ({ sent: 0, failed: 0 }),
+  },
   notificationRepository: {
     processPending: stubs.notifications,
     findAll: stubs.find,
@@ -175,6 +178,10 @@ it("protects notification administration and its independent maintenance route",
       headers: { "X-Comwit-Cron-Secret": "fixture-cron-secret" },
     }),
   );
-  expect(await response.json()).toEqual({ processed: 0, failed: 0 });
+  expect(await response.json()).toEqual({
+    processed: 0,
+    failed: 0,
+    alerts: { sent: 0, failed: 0 },
+  });
   expect(stubs.reconcile).not.toHaveBeenCalled();
 });

@@ -4,7 +4,10 @@ import { useRef, useState } from "react";
 import { keepPreviousKey } from "@/lib/state";
 import { useCatalog } from "@/services/app/state/catalog";
 import { useMobile } from "@comwit/ui";
+import { shopInfo } from "@/lib/shop-info";
+import { useNow } from "@/services/app/_components/use-now";
 import { Purchase } from "./purchase";
+import { Schedule } from "./schedule";
 import { Story } from "./story";
 import { ProductNotFound } from "./not-found";
 
@@ -35,6 +38,7 @@ export default function ProductDetail({
   // 옵션을 고르면 관리자에서 연결한 사진을 맨 앞에 둔다.
   const [chosen, setChosen] = useState<string>();
   const product = catalog.detail.data;
+  const now = useNow(product?.asOf ?? 0);
   if (productId == null && !product && !catalog.detail.isSuccess) return null;
 
   // 없는 상품은 queryFn 이 null 을 돌려준다(목록 캐시에 남은 삭제 상품도 재조회가 null). 오류는 not-found 가 아니다:
@@ -47,6 +51,7 @@ export default function ProductDetail({
     <Purchase
       key={product.id}
       product={product}
+      now={now}
       mobile={isMobile}
       onSelect={(sku) => {
         const photo = product.detail.swatches.find(
@@ -68,7 +73,11 @@ export default function ProductDetail({
       className="shop-detail"
       data-mobile={isMobile || undefined}
     >
-      <div className="shop-gallery" ref={gallery}>
+      <div
+        className="shop-gallery"
+        ref={gallery}
+        data-single={images.length === 1 || undefined}
+      >
         {images.map((image, index) => (
           <img
             key={image.url}
@@ -84,7 +93,11 @@ export default function ProductDetail({
         <h1>{product.name}</h1>
         <p className="shop-price">{product.priceLabel}</p>
         <p className="shop-description">{product.description}</p>
+        <Schedule product={product} now={now} />
         {!isMobile && purchase}
+        {shopInfo.delivery && (
+          <p className="sh-delivery">{shopInfo.delivery}</p>
+        )}
       </section>
       <Story detail={product.detail} />
       {isMobile && purchase}

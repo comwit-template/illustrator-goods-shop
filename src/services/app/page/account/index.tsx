@@ -1,9 +1,17 @@
 "use client";
 import Link from "next/link";
+import { ArrowRightIcon } from "@comwit/ui/icons";
 import { useUser } from "@/services/app/state/user";
 import { AppScreen } from "@/lib/components/ui/app-screen";
 import { Button } from "@/lib/components/ui/button";
 import { sampleShop } from "@/lib/shop-mode";
+const LINKS = [
+  ["/account/orders", "주문 내역"],
+  ["/cart", "장바구니"],
+  ["/preorder", "예약 판매"],
+  ["/works", "그림 모음"],
+  ["/about", "작가"],
+];
 export default function Account() {
   const user = useUser((s) => ({
     me: s.me.data,
@@ -11,15 +19,19 @@ export default function Account() {
     actions: s.actions,
   }));
   return (
-    <AppScreen bar="tab" title="내 계정">
-      <main className="shop-section">
+    <AppScreen>
+      <main className="shop-section sh-narrow">
         <h1 className="shop-page-title">내 계정</h1>
         {user.me ? (
-          <div className="space-y-6">
+          <>
             <p>{user.me.name}</p>
-            <Button asChild>
-              <Link href="/account/orders">주문 내역</Link>
-            </Button>
+            <nav className="sh-links" aria-label="내 계정 메뉴">
+              {LINKS.map(([href, label]) => (
+                <Link key={href} href={href}>
+                  {label} <ArrowRightIcon />
+                </Link>
+              ))}
+            </nav>
             {sampleShop ? (
               <p className="text-body-sm text-soft-foreground">
                 견본 상점이라 로그인 없이 볼 수 있어요. 주문은 이 브라우저에만
@@ -28,19 +40,20 @@ export default function Account() {
             ) : (
               <Button
                 variant="outline"
+                size="lg"
                 disabled={user.busy}
                 onClick={() => void user.actions.signOut()}
               >
                 로그아웃
               </Button>
             )}
-          </div>
+          </>
         ) : (
           <div className="flex gap-3">
-            <Button asChild>
+            <Button asChild size="lg">
               <Link href="/login">로그인</Link>
             </Button>
-            <Button variant="outline" asChild>
+            <Button variant="outline" size="lg" asChild>
               <Link href="/signup">회원가입</Link>
             </Button>
           </div>

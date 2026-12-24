@@ -67,11 +67,15 @@ export const orderRows: OrderView[] = [
     customerEmail: "minji@example.test",
     fulfillmentStatus: "shipped",
     fulfillmentLabel: "배송 중",
-    shipment: {
-      carrier: "CJ대한통운",
-      trackingNumber: "123456789012",
-      statusLabel: "배송 중",
-    },
+    shipments: [
+      {
+        id: "story-shipment",
+        carrier: "CJ대한통운",
+        trackingNumber: "123456789012",
+        status: "shipped",
+        statusLabel: "배송 중",
+      },
+    ],
   },
   {
     ...order,

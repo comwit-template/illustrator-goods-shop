@@ -1,9 +1,11 @@
 import { catalog as liveCatalog } from "@/services/app/api/catalog";
 import { storefront as liveStorefront } from "@/services/app/api/storefront";
+import { alerts as liveAlerts } from "@/services/app/api/alerts";
 import { cart as liveCart } from "@/services/app/api/cart";
 import { customerOrders as liveOrders } from "@/services/app/api/orders";
 import { user as liveUser } from "@/services/app/api/user";
 import {
+  sampleAlerts,
   sampleCart,
   sampleCatalog,
   sampleOrders,
@@ -18,6 +20,7 @@ import { sampleShop } from "@/lib/shop-mode";
  */
 export const catalog = sampleShop ? sampleCatalog : liveCatalog;
 export const storefront = sampleShop ? sampleStorefront : liveStorefront;
+export const alerts = sampleShop ? sampleAlerts : liveAlerts;
 export const cart = sampleShop ? sampleCart : liveCart;
 export const customerOrders = sampleShop ? sampleOrders : liveOrders;
 export const user = sampleShop ? sampleUser : liveUser;

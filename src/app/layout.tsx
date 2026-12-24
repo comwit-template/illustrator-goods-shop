@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
 import localFont from "next/font/local";
+import "@fontsource/cutive-mono/400.css";
+import "@fontsource/gowun-batang/400.css";
 import "./globals.css";
 // Client Component SSR의 `.suspend()` queryFn이 Server Function을 같은 요청 scope로 실행하게 한다.
 import "@/lib/server-action/ssr-bridge";
@@ -31,8 +33,8 @@ export const viewport: Viewport = {
 };
 
 /**
- * 이름과 소개는 `src/lib/shop-info.ts` 에서 고친다. 공유 이미지 주소는 `config.SITE_URL` 을 기준으로 만들고,
- * 요청 데이터를 읽지 않아 정적 App Shell 에 들어간다. 공유 이미지·사이트맵은 `seo-optimize` 스킬이 더한다.
+ * 이름과 소개는 `src/lib/shop-info.ts` 에서 고친다. 공유 이미지는 `docs/brand/og.html` 을 찍은 `public/og.png` 이고 주소는 `config.SITE_URL` 을 기준으로 만든다.
+ * 요청 데이터를 읽지 않아 정적 App Shell 에 들어간다. 사이트맵은 `seo-optimize` 스킬이 더한다.
  */
 export const metadata: Metadata = {
   ...(config.SITE_URL ? { metadataBase: new URL(config.SITE_URL) } : {}),
@@ -45,6 +47,7 @@ export const metadata: Metadata = {
     title: shopInfo.name,
     description: shopInfo.description,
     siteName: shopInfo.name,
+    images: [{ url: "/og.png", width: 1200, height: 630 }],
   },
   twitter: { card: "summary_large_image" },
   robots: { index: true, follow: true },

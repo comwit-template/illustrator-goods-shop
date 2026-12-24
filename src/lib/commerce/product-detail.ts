@@ -8,6 +8,14 @@ const cell = z.string().trim().max(40);
  * 모든 칸은 비워 둘 수 있고, 비운 칸은 화면에 나오지 않는다.
  */
 export const productDetailSchema = z.object({
+  /** 이 그림을 그린 이야기. 작가가 직접 쓴다. 글을 비우면 나오지 않는다. */
+  memo: z
+    .object({
+      image: imageSchema.optional(),
+      title: z.string().trim().max(60).default(""),
+      text: z.string().trim().max(1000).default(""),
+    })
+    .default({ title: "", text: "" }),
   /** 큰 사진과 짧은 글. 위에서부터 이어진다. */
   scenes: z
     .array(

@@ -20,7 +20,11 @@ type Params = Promise<{ id: string }>;
 
 // metadata 용 조회. 잘못된 id·없는·비공개 상품(NOT_FOUND)만 null, 다른 오류는 그대로 던진다.
 async function findProduct(id: string) {
-  if (sampleShop) return sampleCatalog.find(id);
+  if (sampleShop) {
+    // 견본 일정은 오늘을 기준으로 만든다. 요청이 온 뒤에 읽어야 빌드한 날에 멈추지 않는다.
+    await connection();
+    return sampleCatalog.find(id);
+  }
   if (!entityId.safeParse(id).success) return null;
   try {
     return presentProduct(await catalogRepository.findById(id, true));
@@ -55,7 +59,7 @@ export async function generateMetadata({
       description,
       images: image
         ? [{ url: image.url, width: image.width, height: image.height }]
-        : undefined,
+        : [{ url: "/og.png", width: 1200, height: 630 }],
     },
   };
 }

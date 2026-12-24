@@ -11,7 +11,7 @@ export function SampleNotice({ title }: { title: string }) {
         남아요.
       </p>
       <Button asChild>
-        <Link href="/products">상품 둘러보기</Link>
+        <Link href="/products">상품 보기</Link>
       </Button>
     </main>
   );

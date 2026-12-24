@@ -37,6 +37,26 @@ export function kstCompactDateTime(date: Date): string {
   return `${values.year}.${values.month}.${values.day} ${values.hour}:${values.minute}`;
 }
 
+/** 한국 날짜, 예: '2026-07-20'. */
+export function kstDay(date: Date): string {
+  return new Date(date.getTime() + 9 * 60 * 60 * 1000).toISOString().slice(0, 10)
+}
+
+/** 한국 시각, 예: '09:30'. */
+export function kstTime(date: Date): string {
+  return new Date(date.getTime() + 9 * 60 * 60 * 1000).toISOString().slice(11, 16)
+}
+
+/** 한국 날짜와 시각을 실제 시점으로 바꾼다. 브라우저나 서버의 시간대와 상관없다. */
+export const fromKst = (day: string, time = '00:00'): Date => new Date(`${day}T${time}:00+09:00`)
+
+/** 'YYYY-MM-DD' 에 날수를 더한다. */
+export function addDays(day: string, days: number): string {
+  const date = new Date(`${day}T00:00:00Z`)
+  date.setUTCDate(date.getUTCDate() + days)
+  return date.toISOString().slice(0, 10)
+}
+
 const MINUTE = 60 * 1000
 const HOUR = 60 * MINUTE
 const DAY = 24 * HOUR

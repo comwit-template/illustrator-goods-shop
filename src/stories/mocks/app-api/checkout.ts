@@ -29,6 +29,7 @@ export const checkout = {
       number: orderId,
       displayNumber: orderId,
       address: input.address,
+      delivery: cart.delivery,
       total: cart.total,
       totalLabel: cart.totalLabel,
       subtotalLabel: formatMoney(cart.subtotal),
@@ -52,6 +53,8 @@ export const checkout = {
         refundedQuantity: 0,
         refundableQuantity: item.quantity,
         image: null,
+        round: item.rounds[0] ?? null,
+        shipmentId: null,
       })),
     });
     db.orders.unshift(order);

@@ -11,7 +11,7 @@ export default function Orders() {
     actions: s.actions,
   }));
   return (
-    <main className="shop-section">
+    <main className="shop-section sh-narrow">
       <h1 className="shop-page-title">주문 내역</h1>
       {state.list.isError ? (
         <p role="alert">주문을 불러오지 못했습니다.</p>

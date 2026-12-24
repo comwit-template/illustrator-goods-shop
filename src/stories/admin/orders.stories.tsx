@@ -5,7 +5,8 @@ import OrdersPage from "@/services/admin/page/orders";
 import { adminRoutes } from "@/lib/admin-routes";
 import { adminPageDecorators, adminPageParameters } from "./preview";
 import { expect, userEvent, within } from "storybook/test";
-import { order } from "../fixtures";
+import type { OrderView } from "@/lib/commerce";
+import { order, sampleStore } from "../fixtures";
 import { adminOrders } from "../mocks/admin-api/orders";
 
 const meta = {
@@ -36,6 +37,31 @@ export const Error: Story = {
   parameters: { apiMock: { mode: "error" } },
 };
 
+/** 바로 보내는 상품과 예약 상품을 나눠 받는 주문. */
+const [ready, preorder] = [
+  sampleStore.products.find(({ rounds }) => !rounds.length)!,
+  sampleStore.products.find(({ rounds }) => rounds.length)!,
+];
+const splitOrder: OrderView = {
+  ...order,
+  delivery: "split",
+  shippingFee: 6000,
+  shippingLabel: "6,000원",
+  items: [ready, preorder].map((product) => ({
+    ...order.items[0],
+    id: product.id,
+    skuId: product.skus[0].id,
+    name: product.name,
+    optionLabel: product.skus[0].optionLabel,
+    skuCode: product.skus[0].code,
+    unitPrice: product.skus[0].price,
+    priceLabel: product.skus[0].priceLabel,
+    quantity: 1,
+    refundableQuantity: 1,
+    image: product.images[0],
+    round: product.rounds[0] ?? null,
+  })),
+};
 async function openOrder(canvasElement: HTMLElement) {
   await userEvent.click(
     await within(canvasElement).findByRole("button", {
@@ -62,6 +88,31 @@ export const Shipment: Story = {
     await expect(
       dialog.getByRole("textbox", { name: "송장 번호" }),
     ).toBeVisible();
+  },
+};
+export const SplitShipment: Story = {
+  name: "나눠 보내기",
+  parameters: { apiMock: { data: { orders: [splitOrder] } } },
+  play: async ({ canvasElement }) => {
+    const dialog = await openOrder(canvasElement);
+    await userEvent.click(dialog.getByRole("button", { name: "발송" }));
+    const boxes = within(dialog.getByRole("group", { name: "보낼 상자" }));
+    await expect(boxes.getAllByRole("button")).toHaveLength(2);
+    await userEvent.type(
+      dialog.getByRole("textbox", { name: "택배사" }),
+      "CJ대한통운",
+    );
+    await userEvent.type(
+      dialog.getByRole("textbox", { name: "송장 번호" }),
+      "123456789012",
+    );
+    await userEvent.click(
+      dialog.getAllByRole("button", { name: "발송" }).at(-1)!,
+    );
+    await expect(adminOrders.ship).toHaveBeenCalledWith(
+      expect.objectContaining({ itemIds: [ready.id] }),
+    );
+    await expect(await dialog.findByText("일부 발송")).toBeVisible();
   },
 };
 export const Refund: Story = {
@@ -139,11 +190,19 @@ export const Shipped: Story = {
             ...order,
             fulfillmentStatus: "shipped",
             fulfillmentLabel: "배송 중",
-            shipment: {
-              carrier: "CJ대한통운",
-              trackingNumber: "123456789012",
-              statusLabel: "배송 중",
-            },
+            shipments: [
+              {
+                id: "story-shipment",
+                carrier: "CJ대한통운",
+                trackingNumber: "123456789012",
+                status: "shipped",
+                statusLabel: "배송 중",
+              },
+            ],
+            items: order.items.map((item) => ({
+              ...item,
+              shipmentId: "story-shipment",
+            })),
           },
         ],
       },

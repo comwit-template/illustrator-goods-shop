@@ -2,6 +2,7 @@ import { emptyStorefront, type StorefrontInput } from "@/lib/storefront";
 import { kstCompactDateTime } from "@/lib/kst";
 import type {
   CategoryView,
+  Delivery,
   MovementView,
   NotificationView,
   ProductView,
@@ -31,6 +32,9 @@ export type MockData = {
   notifications: NotificationView[];
   movements: Record<string, MovementView[]>;
   cart: Record<string, number>;
+  delivery: Delivery;
+  /** 알림을 신청한 상품 id. */
+  alerts: string[];
   settings: SettingsView;
   dashboard: DashboardView;
   appUser: User | null;
@@ -54,6 +58,8 @@ export function createMockData(): MockData {
     customers: [customer],
     movements: {},
     cart: { [product.skus[0].id]: 2 },
+    delivery: "together",
+    alerts: [],
     storefront: emptyStorefront(),
     settings,
     dashboard,

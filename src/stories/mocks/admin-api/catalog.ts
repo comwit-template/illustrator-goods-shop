@@ -29,6 +29,12 @@ export const adminCatalog = {
     });
     const product: ProductView = {
       ...input,
+      rounds: (input.rounds ?? previous?.rounds ?? []).map((round) => ({
+        ...round,
+        id: round.id ?? crypto.randomUUID(),
+        soldOut: false,
+      })),
+      asOf: Date.now(),
       id,
       skus,
       statusLabel: { active: "판매 중", draft: "초안", archived: "판매 중지" }[
@@ -43,6 +49,7 @@ export const adminCatalog = {
     else db.products.unshift(product);
     return id;
   }),
+  waitingPhones: mockApi<AdminCatalogAPI["waitingPhones"]>(() => []),
   archive: mockApi<AdminCatalogAPI["archive"]>((db, id) => {
     Object.assign(findItem(db.products, id), {
       status: "archived",

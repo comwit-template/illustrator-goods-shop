@@ -3,11 +3,34 @@ import type { ProductView } from "@/lib/commerce";
 
 /** 구매 정보 아래로 이어지는 상세페이지. 관리자 상품 수정의 "상세페이지"에서 고치고, 비운 칸은 나오지 않는다. */
 export function Story({ detail }: { detail: ProductView["detail"] }) {
-  const { scenes, facts, table, notice } = detail;
-  if (!scenes.length && !facts.length && !table.rows.length && !notice)
+  const { memo, scenes, facts, table, notice } = detail;
+  if (
+    !memo.text &&
+    !scenes.length &&
+    !facts.length &&
+    !table.rows.length &&
+    !notice
+  )
     return null;
   return (
     <div className="shop-story">
+      {memo.text && (
+        <section className="sh-memo" aria-label="이 그림을 그린 이야기">
+          {memo.image && (
+            <img
+              src={memo.image.url}
+              width={memo.image.width}
+              height={memo.image.height}
+              alt=""
+              loading="lazy"
+            />
+          )}
+          <div>
+            {memo.title && <h2>{memo.title}</h2>}
+            <p>{memo.text}</p>
+          </div>
+        </section>
+      )}
       {scenes.map(({ image, title, text }, index) => (
         <section key={image.url + index}>
           <img

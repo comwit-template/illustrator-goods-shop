@@ -5,6 +5,7 @@ import { z } from "zod";
 import { config } from "@/server/config";
 import { requireCustomer } from "@/server/auth";
 import {
+  alertRepository,
   notificationRepository,
   orderRepository,
   paymentRepository,
@@ -125,7 +126,10 @@ export async function commerceMaintenance(request: Request) {
   if (url.pathname.endsWith("/expire-orders"))
     return Response.json({ expired: await orderRepository.expirePending() });
   if (url.pathname.endsWith("/send-notifications"))
-    return Response.json(await notificationRepository.processPending());
+    return Response.json({
+      ...(await notificationRepository.processPending()),
+      alerts: await alertRepository.processOpened(),
+    });
   const result = await paymentRepository.reconcilePending();
   after(async () => {
     await notificationRepository.processPending();

@@ -1,5 +1,7 @@
 import { z } from "zod";
 import { imageSchema } from "./image";
+import { roundsSchema } from "./preorder";
+import { deliverySchema } from "./delivery";
 import { emptyProductDetail, productDetailSchema } from "./product-detail";
 
 export const entityId = z.string().uuid();
@@ -32,6 +34,8 @@ export const productSchema = z
     status: z.enum(["draft", "active", "archived"]),
     images: z.array(imageSchema).max(10).default([]),
     detail: productDetailSchema.default(emptyProductDetail),
+    /** 예약 판매 일정. 보내지 않으면 저장된 일정을 그대로 두고, 빈 배열이면 늘 파는 상품이 된다. */
+    rounds: roundsSchema.optional(),
     skus: z
       .array(
         z.object({
@@ -119,6 +123,8 @@ export const checkoutSchema = z
       .min(1)
       .max(50),
     address: addressSchema,
+    /** 보내는 날이 다른 상품을 한 번에 받을지 나눠 받을지. */
+    delivery: deliverySchema.default("together"),
     requestKey,
   })
   .superRefine((value, ctx) => {
@@ -167,6 +173,8 @@ export const refundSchema = z
   });
 export const shipmentSchema = z.object({
   orderId: entityId,
+  /** 이번 상자에 넣는 주문 상품. 비우면 아직 보내지 않은 것을 모두 보낸다. */
+  itemIds: z.array(entityId).min(1).max(50).optional(),
   carrier: z.string().trim().min(1).max(50),
   trackingNumber: z
     .string()
@@ -179,11 +187,13 @@ export const listFilterSchema = z.object({
   categoryId: entityId.optional(),
   search: z.string().trim().max(120).default(""),
   status: z.string().max(40).default(""),
+  /** 바로 보내는 상품(ready)과 예약 판매 상품(preorder). 비우면 모두. */
+  sale: z.enum(["ready", "preorder"]).optional(),
 });
 export type ProductInput = z.infer<typeof productSchema>;
 export type CategoryInput = z.infer<typeof categorySchema>;
 export type StockInput = z.infer<typeof stockSchema>;
-export type CheckoutInput = z.infer<typeof checkoutSchema>;
+export type CheckoutInput = z.input<typeof checkoutSchema>;
 export type ConfirmInput = z.infer<typeof confirmSchema>;
 export type RefundInput = z.infer<typeof refundSchema>;
 export type ShipmentInput = z.infer<typeof shipmentSchema>;
@@ -206,7 +216,7 @@ export {
   formatOptions,
   formatOrderNumber,
 } from "./format";
-export const emptyPage = <T,>() => ({
+export const emptyPage = <T>() => ({
   items: [] as T[],
   total: 0,
   page: 1,
@@ -219,4 +229,7 @@ export {
   productDetailSchema,
   type ProductDetail,
 } from "./product-detail";
+export * from "./preorder";
+export * from "./delivery";
+export { alertSchema, type AlertInput } from "./alert";
 export type * from "./types";

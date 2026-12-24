@@ -1,6 +1,7 @@
 import { action } from "@comwit/state";
 import { cart as api } from "../../source";
 import { mutate } from "@/lib/commerce-state";
+import type { Delivery } from "@/lib/commerce";
 import { cart } from "../model";
 import type { CartActions } from "../types";
 export const manageActions = action<CartActions>(({ state }) => {
@@ -31,6 +32,12 @@ export const manageActions = action<CartActions>(({ state }) => {
     async setQuantity(skuId: string, quantity: number) {
       await mutate(this.model, async () => {
         await api.setQuantity(skuId, quantity);
+        await this.refresh();
+      });
+    }
+    async setDelivery(delivery: Delivery) {
+      await mutate(this.model, async () => {
+        await api.setDelivery(delivery);
         await this.refresh();
       });
     }

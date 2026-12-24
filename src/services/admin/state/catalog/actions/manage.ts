@@ -2,6 +2,7 @@ import { action } from "@comwit/state";
 import { adminCatalog } from "@/services/admin/api/catalog";
 import { mutate } from "@/lib/commerce-state";
 import { popup } from "@/lib/popup";
+import { toast } from "@/lib/components/ui/toast";
 import type { ImageAsset } from "@/lib/image";
 import type { ProductInput, ListFilter, CategoryInput } from "@/lib/commerce";
 import type { CatalogActions } from "../types";
@@ -24,6 +25,7 @@ export const manageActions = action<CatalogActions>(({ state }) => {
     }
     openNew() {
       this.model.draft = freshDraft();
+      this.model.waiting = 0;
       this.model.error = null;
       this.model.editorOpen = true;
     }
@@ -63,6 +65,9 @@ export const manageActions = action<CatalogActions>(({ state }) => {
           status: product.status,
           images: product.images,
           detail: product.detail,
+          rounds: product.rounds.map(
+            ({ soldOut: _soldOut, ...round }) => round,
+          ),
           skus: product.skus.map((s) => ({
             id: s.id,
             code: s.code,
@@ -71,7 +76,17 @@ export const manageActions = action<CatalogActions>(({ state }) => {
             active: s.active,
           })),
         };
+        this.model.waiting = product.waiting ?? 0;
         this.model.editorOpen = true;
+      });
+    }
+    async copyWaitingPhones() {
+      const { id } = this.model.draft;
+      if (!id) return;
+      await mutate(this.model, async () => {
+        const phones = await adminCatalog.waitingPhones(id);
+        await navigator.clipboard.writeText(phones.join("\n"));
+        toast.success(`번호 ${phones.length}개를 복사했습니다.`);
       });
     }
     async save() {

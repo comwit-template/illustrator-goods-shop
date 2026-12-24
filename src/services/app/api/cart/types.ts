@@ -4,4 +4,5 @@ export type * from "@/lib/commerce";
 export interface CartAPI {
   find(): Promise<Types.CartView>;
   setQuantity(skuId: string, quantity: number): Promise<void>;
+  setDelivery(delivery: Types.Delivery): Promise<void>;
 }

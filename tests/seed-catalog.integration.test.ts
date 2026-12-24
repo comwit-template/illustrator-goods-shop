@@ -75,10 +75,19 @@ async function visible(view: unknown) {
     slugs.set(id, slug);
     for (const sku of skus) slugs.set(sku.id, sku.code);
   }
+  for (const { slug, rounds } of await allProducts())
+    rounds.forEach((round, index) => slugs.set(round.id, `${slug}-${index}`));
   let text = JSON.stringify(view).replaceAll(STORED, "/sample/");
   for (const [id, slug] of slugs) text = text.replaceAll(id, slug);
+  // 견본 예약의 이름도 같은 모양(상품-순서)으로 맞춘다.
+  for (const { slug, rounds } of sampleData.products)
+    rounds.forEach((round, index) => {
+      text = text.replaceAll(`"${round.id}"`, `"${slug}-${index}"`);
+    });
   return JSON.parse(text, (key, value) =>
-    ["width", "height", "createdLabel"].includes(key) ? undefined : value,
+    ["width", "height", "createdLabel", "asOf"].includes(key)
+      ? undefined
+      : value,
   );
 }
 const allProducts = async () =>
@@ -96,7 +105,7 @@ it("moves the whole sample shop so the live screens show the same content", asyn
     added: products.length,
     homeKept: false,
   });
-  // 배너, 진열, 카테고리, 순서, 상세페이지, 가격, 재고, 연결 주소까지 모두 같아야 한다.
+  // 배너, 진열, 카테고리, 순서, 상세페이지, 이야기, 예약 일정, 창문에 놓은 상품, 그림 모음, 가격, 재고, 연결 주소까지 모두 같아야 한다.
   expect(await visible(await find())).toEqual(await visible(home));
   expect(await visible((await allProducts()).map(presentProduct))).toEqual(
     await visible(products),

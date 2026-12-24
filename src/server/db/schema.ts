@@ -6,6 +6,7 @@ import {
   sqliteTable,
   text,
   uniqueIndex,
+  type AnySQLiteColumn,
 } from "drizzle-orm/sqlite-core";
 import { appAuthUser } from "./plugin/auth/app-schema";
 export * from "./plugin/auth/app-schema";
@@ -86,6 +87,67 @@ export const skus = sqliteTable(
   ],
 );
 
+/** 예약 판매. 상품마다 여러 번 열 수 있고, 하나도 없는 상품은 늘 팔고 바로 보낸다. */
+export const preorders = sqliteTable(
+  "preorders",
+  {
+    id: id(),
+    productId: text("product_id")
+      .notNull()
+      .references(() => products.id),
+    opensAt: integer("opens_at", { mode: "timestamp_ms" }).notNull(),
+    closesAt: integer("closes_at", { mode: "timestamp_ms" }).notNull(),
+    /** 인쇄와 포장을 시작하는 날, 보내는 날. 한국 날짜 'YYYY-MM-DD'. */
+    printsOn: text("prints_on").notNull(),
+    packsOn: text("packs_on").notNull(),
+    shipsOn: text("ships_on").notNull(),
+    /** 마감한 뒤의 단계를 작가가 직접 고른 값. null 이면 날짜를 따른다. */
+    step: text("step", { enum: ["print", "pack", "ship"] }),
+    /** 진행표에 붙이는 한 줄. */
+    note: text("note").notNull().default(""),
+    /** 한 사람이 살 수 있는 수량과 전체 수량. null 이면 제한하지 않는다. */
+    customerLimit: integer("customer_limit"),
+    totalLimit: integer("total_limit"),
+    ...timestamps(),
+  },
+  (t) => [
+    index("preorders_product_idx").on(t.productId, t.deletedAt, t.closesAt),
+    index("preorders_period_idx").on(t.deletedAt, t.closesAt, t.opensAt),
+    check("preorders_period_check", sql`${t.closesAt} > ${t.opensAt}`),
+    check(
+      "preorders_limit_check",
+      sql`coalesce(${t.customerLimit}, 1) > 0 AND coalesce(${t.totalLimit}, 1) > 0`,
+    ),
+  ],
+);
+
+/** 다음에 열 때 알려 달라는 신청. 한 번 보내면 번호를 지운다. */
+export const openAlerts = sqliteTable(
+  "open_alerts",
+  {
+    id: id(),
+    productId: text("product_id")
+      .notNull()
+      .references(() => products.id),
+    customerId: text("customer_id")
+      .notNull()
+      .references(() => appAuthUser.id),
+    phone: text("phone").notNull(),
+    status: text("status", {
+      enum: ["waiting", "sending", "sent", "failed", "cancelled"],
+    })
+      .notNull()
+      .default("waiting"),
+    lastError: text("last_error"),
+    ...timestamps(),
+  },
+  (t) => [
+    uniqueIndex("open_alerts_customer_uq").on(t.productId, t.customerId),
+    index("open_alerts_status_idx").on(t.status, t.productId),
+    index("open_alerts_mine_idx").on(t.customerId, t.status),
+  ],
+);
+
 export const carts = sqliteTable(
   "carts",
   {
@@ -93,6 +155,9 @@ export const carts = sqliteTable(
     customerId: text("customer_id")
       .notNull()
       .references(() => appAuthUser.id),
+    delivery: text("delivery", { enum: ["together", "split"] })
+      .notNull()
+      .default("together"),
     ...timestamps(),
   },
   (t) => [uniqueIndex("carts_customer_uq").on(t.customerId)],
@@ -145,10 +210,14 @@ export const orders = sqliteTable(
       .notNull()
       .default("unpaid"),
     fulfillmentStatus: text("fulfillment_status", {
-      enum: ["unfulfilled", "shipped", "delivered"],
+      enum: ["unfulfilled", "partially_shipped", "shipped", "delivered"],
     })
       .notNull()
       .default("unfulfilled"),
+    /** 보내는 날이 다른 상품을 한 번에(together) 받을지 나눠서(split) 받을지. */
+    delivery: text("delivery", { enum: ["together", "split"] })
+      .notNull()
+      .default("together"),
     subtotal: integer("subtotal").notNull(),
     shippingFee: integer("shipping_fee").notNull(),
     total: integer("total").notNull(),
@@ -181,6 +250,12 @@ export const orderItems = sqliteTable(
     skuId: text("sku_id")
       .notNull()
       .references(() => skus.id),
+    /** 이 상품을 산 예약 판매. 바로 보내는 상품이면 null. */
+    preorderId: text("preorder_id").references(() => preorders.id),
+    /** 이 상품을 담아 보낸 상자. 나눠 보내면 상품마다 다르다. */
+    shipmentId: text("shipment_id").references(
+      (): AnySQLiteColumn => shipments.id,
+    ),
     productName: text("product_name").notNull(),
     skuCode: text("sku_code").notNull(),
     options: text("options").notNull(),
@@ -193,6 +268,7 @@ export const orderItems = sqliteTable(
   (t) => [
     index("order_items_order_idx").on(t.orderId),
     index("order_items_sku_idx").on(t.skuId),
+    index("order_items_preorder_idx").on(t.preorderId),
     check(
       "order_items_quantity_check",
       sql`${t.quantity} > 0 AND ${t.refundedQuantity} BETWEEN 0 AND ${t.quantity}`,
@@ -373,7 +449,7 @@ export const shipments = sqliteTable(
     ...timestamps(),
   },
   (t) => [
-    uniqueIndex("shipments_order_uq").on(t.orderId),
+    index("shipments_order_idx").on(t.orderId),
     index("shipments_tracking_idx").on(t.carrier, t.trackingNumber),
   ],
 );

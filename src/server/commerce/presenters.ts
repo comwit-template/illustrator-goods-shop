@@ -12,6 +12,7 @@ import {
   type OrderSummary,
   type OrderView,
   type PaymentView,
+  type RoundView,
   type Address,
   type SkuOption,
 } from "@/lib/commerce";
@@ -42,6 +43,7 @@ const labels: Record<string, string> = {
   failed: "실패",
   review: "확인 필요",
   unfulfilled: "발송 전",
+  partially_shipped: "일부 발송",
   shipped: "배송 중",
   delivered: "배송 완료",
   ready: "결제 대기",
@@ -97,6 +99,8 @@ export const presentCategory = ({
 export function presentProduct(
   product: typeof products.$inferSelect & {
     skus: (typeof skus.$inferSelect)[];
+    rounds: RoundView[];
+    waiting?: number;
   },
 ): ProductView {
   return {
@@ -112,6 +116,9 @@ export function presentProduct(
     skus: product.skus.map(presentSku),
     priceLabel: formatPriceRange(product.skus.map((sku) => sku.price)),
     createdLabel: kstCompactDateTime(product.createdAt),
+    rounds: product.rounds,
+    asOf: Date.now(),
+    ...(product.waiting === undefined ? {} : { waiting: product.waiting }),
   };
 }
 export function presentOrder(order: typeof orders.$inferSelect): OrderSummary {
@@ -162,6 +169,8 @@ export function presentOrderDetail(
   return {
     ...presentOrder(order),
     subtotalLabel: formatMoney(order.subtotal),
+    delivery: order.delivery,
+    asOf: Date.now(),
     shippingFee: order.shippingFee,
     shippingLabel: formatMoney(order.shippingFee),
     address: JSON.parse(order.shippingAddress) as Address,
@@ -177,6 +186,8 @@ export function presentOrderDetail(
       refundedQuantity: i.refundedQuantity,
       refundableQuantity: i.quantity - i.refundedQuantity,
       image: i.image ? (JSON.parse(i.image) as ImageAsset) : null,
+      round: i.round,
+      shipmentId: i.shipmentId,
     })),
     payment: order.payment ? presentPayment(order.payment) : null,
     refunds: order.refunds.map((r) => ({
@@ -188,13 +199,13 @@ export function presentOrderDetail(
       restock: r.restock,
       createdLabel: kstCompactDateTime(r.createdAt),
     })),
-    shipment: order.shipment
-      ? {
-          carrier: order.shipment.carrier,
-          trackingNumber: order.shipment.trackingNumber,
-          statusLabel: statusLabel(order.shipment.status),
-        }
-      : null,
+    shipments: order.shipments.map((box) => ({
+      id: box.id,
+      carrier: box.carrier,
+      trackingNumber: box.trackingNumber,
+      status: box.status,
+      statusLabel: statusLabel(box.status),
+    })),
     history: admin
       ? order.history.map((h) => ({
           id: h.id,

@@ -33,11 +33,13 @@ export function enqueue(
   extra: {
     carrier?: string;
     trackingNumber?: string;
+    /** 나눠 보내는 주문은 상자마다 한 번씩 알린다. */
+    shipmentId?: string;
     refundedAmount?: number;
   } = {},
 ) {
   const prepared = makeNotification(event, order, extra);
-  const eventKey = `${event}:${order.id}${event === "refunded" ? `:${extra.refundedAmount}` : ""}`;
+  const eventKey = `${event}:${order.id}${event === "refunded" ? `:${extra.refundedAmount}` : event === "shipped" ? `:${extra.shipmentId}` : ""}`;
   add(
     db
       .insert(notifications)
