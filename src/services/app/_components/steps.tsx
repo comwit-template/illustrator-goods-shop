@@ -1,6 +1,7 @@
 "use client";
 import {
   shortDay,
+  cancelUntil,
   stepSentence,
   stepsOf,
   weekday,
@@ -16,6 +17,7 @@ export function Steps({
   now,
   sentence = true,
   shipped = false,
+  showDates = false,
 }: {
   round: RoundView;
   now: number;
@@ -23,6 +25,7 @@ export function Steps({
   sentence?: boolean;
   /** 이 주문은 이미 보냈다. 날짜와 상관없이 끝까지 채운다. */
   shipped?: boolean;
+  showDates?: boolean;
 }) {
   const steps = stepsOf(round, now).map((step) =>
     shipped ? { ...step, state: "done" as const } : step,
@@ -30,7 +33,13 @@ export function Steps({
   return (
     <div className="sh-steps">
       {sentence && (
-        <p role="status">{shipped ? "보냈어요" : stepSentence(round, now)}</p>
+        <p role="status">{shipped ? "발송 완료" : stepSentence(round, now)}</p>
+      )}
+      {showDates && (
+        <div className="sh-row-dates">
+          발송 예정일 {shortDay(round.shipsOn)} · 즉시 취소 기한{" "}
+          {shortDay(cancelUntil(round))}
+        </div>
       )}
       <ol>
         {steps.map(({ name, label, day, state }) => (

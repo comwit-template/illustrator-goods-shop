@@ -59,7 +59,7 @@ export function Purchase({
     : 1;
   const blocked =
     !sku || !sku.active || cart.busy || quantity < 1 || quantity > max;
-  const buy = sale.round ? "예약하기" : "구매하기";
+
   const samePrice = new Set(product.skus.map((item) => item.price)).size === 1;
 
   // 예약을 열기 전, 마감, 수량 마감에는 담는 단추 대신 다음 예약 알림을 받는다.
@@ -137,7 +137,7 @@ export function Purchase({
       )}
       {!me ? (
         <Button asChild size="lg">
-          <Link href="/login">로그인하고 구매하기</Link>
+          <Link href="/login">로그인하기</Link>
         </Button>
       ) : (
         <div className="shop-purchase-actions">
@@ -147,14 +147,14 @@ export function Purchase({
             disabled={blocked}
             onClick={() => void submit(false)}
           >
-            장바구니
+            담기
           </Button>
           <Button
             size="lg"
             disabled={blocked}
             onClick={() => void submit(true)}
           >
-            {sku ? buy : "옵션을 골라 주세요"}
+            {sku ? "담고 장바구니 보기" : "옵션 선택 필요"}
           </Button>
         </div>
       )}
@@ -173,7 +173,7 @@ export function Purchase({
           )}
         </span>
         <Button size="lg" disabled={!inStock} onClick={() => setOpen(true)}>
-          {!inStock ? "품절" : only ? buy : "옵션 선택"}
+          {!inStock ? "품절" : only ? "수량 선택" : "옵션 선택"}
         </Button>
       </div>
       <BottomSheet open={open} onOpenChange={setOpen}>

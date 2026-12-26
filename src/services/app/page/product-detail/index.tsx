@@ -92,8 +92,8 @@ export default function ProductDetail({
       <section className="shop-product-info">
         <h1>{product.name}</h1>
         <p className="shop-price">{product.priceLabel}</p>
-        <p className="shop-description">{product.description}</p>
         <Schedule product={product} now={now} />
+        <p className="shop-description">{product.description}</p>
         {!isMobile && purchase}
         {shopInfo.delivery && (
           <p className="sh-delivery">{shopInfo.delivery}</p>

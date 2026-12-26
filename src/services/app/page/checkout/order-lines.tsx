@@ -3,13 +3,14 @@ import {
   canBuy,
   cancelUntil,
   formatMoney,
-  longDay,
+  shortDay,
   momentLabel,
   parcelsOf,
   saleAt,
   saleLabel,
   type CartView,
 } from "@/lib/commerce";
+import { sampleShop } from "@/lib/shop-mode";
 import { commerceText } from "@/lib/ui-text";
 import { parcelTitle } from "@/services/app/_components/delivery-choice";
 import { useNow } from "@/services/app/_components/use-now";
@@ -60,26 +61,29 @@ export function OrderLines({
       </div>
       {rounds.length > 0 && (
         <section className="sh-promise" aria-label="예약 상품 안내">
-          <h2>예약 상품은 이렇게 보내요</h2>
+          <h2>예약 일정과 취소 안내</h2>
           <dl>
             {[
-              ...new Map(rounds.map((entry) => [entry.name, entry])).values(),
+              ...new Map(
+                rounds.map((entry) => [entry.round.id, entry]),
+              ).values(),
             ].map(({ name, round }) => (
-              <div key={name}>
+              <div key={round.id}>
                 <dt>{name}</dt>
                 <dd>
-                  {longDay(round.shipsOn)}에 보낼 예정이에요.
+                  예약 마감 {momentLabel(round.closesAt, now)}
                   <br />
-                  {longDay(cancelUntil(round))}까지는 연락만 주시면 바로
-                  취소돼요.
+                  즉시 취소 기한 {shortDay(cancelUntil(round))}
                 </dd>
               </div>
             ))}
           </dl>
           <p>
-            그 뒤에는 받은 날부터 7일 안에 돌려보낼 수 있어요.
-            {deadline &&
-              ` 결제는 ${momentLabel(deadline, now)} 전에 마쳐 주세요.`}
+            기한 안에 연락하시면 바로 취소할 수 있습니다. 이후에는 상품을 받은
+            날부터 7일 이내에 반품할 수 있습니다.
+            {!sampleShop &&
+              deadline &&
+              ` ${momentLabel(deadline, now)} 전에 결제를 마쳐 주세요.`}
           </p>
         </section>
       )}

@@ -1,7 +1,14 @@
 "use client";
 import Link from "next/link";
 import { ArrowRightIcon } from "@comwit/ui/icons";
-import { saleAt, stepAt, type ProductView } from "@/lib/commerce";
+import {
+  compareSale,
+  momentLabel,
+  shortDay,
+  saleAt,
+  stepAt,
+  type ProductView,
+} from "@/lib/commerce";
 import { ArtistPhoto } from "@/services/app/_components/artist-photo";
 import { ProductCard } from "@/services/app/_components/product-card";
 import { ShopFooter } from "@/services/app/_components/shop-footer";
@@ -23,6 +30,14 @@ export function HomeContent() {
     const { round } = saleAt(product.rounds, now);
     return { product, step: round && stepAt(round, now) };
   });
+  const next = home.preorders
+    .filter(
+      (p) =>
+        saleAt(p.rounds, now).state === "open" &&
+        p.skus.some((s) => s.active && s.available > 0),
+    )
+    .toSorted((a, b) => compareSale(a.rounds, b.rounds, now))[0];
+  const closing = next && saleAt(next.rounds, now).round;
   const making = [
     ...steps.filter(({ step }) => step && step !== "ship"),
     ...steps.filter(({ step }) => !step),
@@ -30,6 +45,16 @@ export function HomeContent() {
   return (
     <main className="shop-home">
       <NightWalk banners={home.banners} />
+      {closing && (
+        <Link href={`/products/${next.id}`} className="sh-next">
+          <strong>
+            {next.name} · {next.priceLabel}
+          </strong>
+          <span>예약 마감 {momentLabel(closing.closesAt, now)}</span>
+          <span>발송 예정일 {shortDay(closing.shipsOn)}</span>
+          <ArrowRightIcon aria-hidden="true" />
+        </Link>
+      )}
       {first.products.length > 0 && <Shelf section={first} first />}
       {making.length > 0 && <Making products={making.slice(0, 3)} now={now} />}
       {home.artworks.length > 0 && (
@@ -63,18 +88,23 @@ export function HomeContent() {
       {rest.map((section, index) => (
         <Shelf key={section.title + index} section={section} />
       ))}
-      {home.creator?.image && (
-        <section className="sh-hand">
-          <ArtistPhoto creator={home.creator} />
-          <div>
-            <h2>{home.creator.headline}</h2>
-            <p>{home.creator.text.split("\n\n")[0]}</p>
-            <Link href="/about" className="sh-more">
-              작가 {home.creator.name} <ArrowRightIcon />
-            </Link>
-          </div>
-        </section>
-      )}
+      {home.creator &&
+        (home.creator.name ||
+          home.creator.headline ||
+          home.creator.text ||
+          home.creator.image ||
+          home.creator.phoneImage) && (
+          <section className="sh-hand">
+            <ArtistPhoto creator={home.creator} />
+            <div>
+              <h2>{home.creator.headline}</h2>
+              <p>{home.creator.text.split("\n\n")[0]}</p>
+              <Link href="/about" className="sh-more">
+                작가 {home.creator.name || "소개"} <ArrowRightIcon />
+              </Link>
+            </div>
+          </section>
+        )}
       <ShopFooter />
     </main>
   );
@@ -168,7 +198,7 @@ export function PreorderRow({
           {product.priceLabel}
         </span>
       </Link>
-      <Steps round={round} now={now} />
+      <Steps round={round} now={now} showDates />
       {children}
     </li>
   );

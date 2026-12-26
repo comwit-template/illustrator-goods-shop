@@ -338,6 +338,33 @@ form [class*="h-10"] {
 }
 
 /* ── 상품 격자와 카드 ──────────────────────────────── */
+.sh-next {
+  display: flex;
+  align-items: center;
+  gap: 8px 24px;
+  margin: 0 var(--side);
+  padding: 12px 0;
+  border-block: 1px solid var(--line);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.sh-next strong {
+  color: var(--pen);
+  font-weight: 600;
+}
+.sh-next svg {
+  width: 18px;
+  height: 18px;
+  margin-left: auto;
+}
+.sh-next:hover strong {
+  text-decoration: underline;
+}
+.sh-row-dates {
+  margin: -6px 0 12px;
+  color: var(--ink-soft);
+  font-size: 14px;
+}
 .shop-section.sh-first {
   padding-top: 26px;
 }
@@ -621,7 +648,13 @@ form [class*="h-10"] {
   background: #14161f;
   color: #efece2;
 }
-.sh-hand img {
+.sh-photo-empty {
+  display: block;
+  background: #f4f3ef;
+  border: 1px solid #d9d8d4;
+}
+.sh-hand img,
+.sh-hand .sh-photo-empty {
   width: 100%;
   height: clamp(460px, 46vw, 760px);
   object-fit: cover;
@@ -640,9 +673,13 @@ form [class*="h-10"] {
 .sh-about {
   display: grid;
   gap: 64px 72px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
   line-height: 1.95;
 }
-.sh-about > picture img {
+.sh-about > picture img,
+.sh-about > .sh-photo-empty {
+  aspect-ratio: 3/2;
   display: block;
   width: 100%;
   height: auto;
@@ -672,6 +709,7 @@ form [class*="h-10"] {
   border-bottom: 1px solid currentcolor;
 }
 .sh-about-rest {
+  grid-column: 1/-1;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr);
   gap: 72px;
@@ -786,21 +824,24 @@ form [class*="h-10"] {
   white-space: pre-line;
 }
 .sh-schedule {
-  margin-top: 30px;
+  margin-top: 16px;
 }
 .sh-schedule dl {
-  margin-top: 20px;
-  border-bottom: 1px solid var(--line);
-  font-size: 14px;
-}
-.sh-schedule dl > div {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto auto auto;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 16px;
   padding: 10px 0;
-  border-top: 1px solid var(--line);
+  border-block: 1px solid var(--line);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
 }
 .sh-schedule dt {
-  width: 96px;
-  color: var(--ink-muted);
+  color: var(--ink-soft);
+}
+.sh-schedule dd {
+  font-weight: 500;
 }
 .sh-schedule > small {
   display: block;
@@ -1401,8 +1442,15 @@ section.sh-delivery {
   }
   .sh-hand {
     margin-top: 24px;
+    padding-top: 24px;
   }
-  .sh-hand img {
+  .sh-hand img,
+  .sh-hand .sh-photo-empty,
+  .sh-about > picture img,
+  .sh-about > .sh-photo-empty {
+    display: block;
+    width: min(46vw, 24svh);
+    margin: 0 auto;
     height: auto;
     aspect-ratio: 4 / 5;
   }
@@ -1416,12 +1464,32 @@ section.sh-delivery {
     grid-template-columns: minmax(0, 1fr);
     gap: 32px;
   }
-  .sh-about > picture img {
-    width: calc(100% + 40px);
-    max-width: none;
-    margin: -36px -20px 0;
-    aspect-ratio: 4 / 5;
+
+  .sh-next {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 2px 12px;
+    margin: 0 20px;
+    font-size: 13px;
   }
+  .sh-next strong {
+    grid-column: 1/3;
+    font-size: 15px;
+  }
+  .sh-next svg {
+    grid-column: 3;
+    grid-row: 1/3;
+  }
+  .shop-buy-bar > button {
+    min-width: 120px;
+  }
+  .sh-schedule dl {
+    font-size: 13px;
+  }
+  .sh-row-dates {
+    font-size: 13px;
+  }
+
   .sh-about h1 {
     margin-bottom: 16px;
     font-size: 32px;

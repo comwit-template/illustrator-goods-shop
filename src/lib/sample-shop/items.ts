@@ -109,10 +109,7 @@ export const categories = [
   { id: "tape", name: "마스킹테이프", image: "alley-tape.webp" },
 ];
 
-const paper: [string, string][] = [
-  ["그림", "펜과 볼펜으로 그린 원화를 인쇄"],
-  ["만든 곳", "만드는 분이 적는 자리예요."],
-];
+const paper: [string, string][] = [["그림", "펜과 볼펜으로 그린 원화를 인쇄"]];
 const posterSizes = {
   title: "크기",
   columns: ["크기", "가로 × 세로", "잘 맞는 액자"],
@@ -129,13 +126,13 @@ export const items: SampleItem[] = [
     category: "note",
     price: 8000,
     description:
-      "밤 열한 시의 계단 골목을 표지에 담은 얇은 노트예요. 가방에 넣고 다니기 좋은 크기예요.",
+      "무지와 줄 중에서 내지를 고르는 A5 노트입니다. 미색 종이 64쪽을 실로 묶었습니다.",
     images: ["stair-note.webp", "desk-lamp.webp"],
     options: [{ name: "내지", values: ["무지", "줄"] }],
     memo: {
       image: "art-stairs.webp",
       title: "23:15",
-      text: "막차를 놓치고 걸어 올라온 날에 그렸어요. 계단 끝에 가로등이 하나 있어서 거기까지만 가면 됐거든요.\n\n볼펜으로 벽을 채우는 데 꼬박 나흘 걸렸어요.",
+      text: "23시 15분의 계단 골목은 한밤 엽서 세트에서도 만날 수 있어요.",
     },
     facts: [
       ["크기", "A5, 148 × 210mm"],
@@ -150,14 +147,14 @@ export const items: SampleItem[] = [
     category: "poster",
     price: 15000,
     description:
-      "불빛 자리만 비워 두고 나머지를 볼펜으로 채운 포스터예요. 말아서 지관에 넣어 보내요.",
+      "A3와 A2 두 크기로 인쇄한 무광 포스터입니다. 돌돌 말아 지관에 넣어 보냅니다.",
     images: ["lamp-poster.webp", "desk-wall.webp"],
     options: [{ name: "크기", values: ["A3", "A2"] }],
     extra: { A2: 9000 },
     memo: {
       image: "art-street-lamp.webp",
       title: "02:40",
-      text: "담장 너머로 감나무가 보이는 집이에요. 가로등이 켜진 자리에는 아무것도 그리지 않았어요. 빛은 종이가 다 했어요.",
+      text: "가로등 아래만 잉크를 입히지 않았어요. 그 자리에 종이 빛이 그대로 남아요.",
     },
     facts: [["종이", "매트지 200g"], ...paper],
     table: posterSizes,
@@ -168,12 +165,12 @@ export const items: SampleItem[] = [
     category: "postcard",
     price: 9000,
     description:
-      "빨래 걷는 옥상, 버스 종점, 과일 가게, 목욕탕 굴뚝. 해가 진 뒤의 네 장이에요.",
+      "옥상 빨래부터 목욕탕 굴뚝까지, 저녁 골목을 그린 엽서 4장과 종이 봉투를 담았습니다.",
     images: ["evening-postcards.webp", "desk-window.webp"],
     memo: {
       image: "art-rooftop.webp",
       title: "18:40",
-      text: "옥상에서 빨래를 걷다 보면 동네가 한 줄로 보여요. 이 네 장은 그 줄을 왼쪽부터 떼어 낸 거예요.",
+      text: "18시 40분 옥상 빨래, 19시 30분 버스 종점, 21시 10분 과일 가게, 22시 목욕탕 굴뚝 순서예요.",
     },
     facts: [
       ["구성", "엽서 4장, 종이 봉투"],
@@ -187,12 +184,13 @@ export const items: SampleItem[] = [
     name: "창문 스티커",
     category: "sticker",
     price: 4500,
-    description: "불 켜진 창문 열두 개를 모은 스티커 한 장이에요.",
+    description:
+      "반투명 종이 한 장에 창문 12개를 담았습니다. 칼선을 따라 하나씩 떼어 쓸 수 있습니다.",
     images: ["window-sticker.webp"],
     memo: {
       image: "art-desk-window.webp",
       title: "00:30",
-      text: "늦게까지 불이 켜진 창문을 세어 본 적이 있어요. 열두 개였어요. 그대로 한 장에 넣었어요.",
+      text: "이층 책상 그림에서처럼, 불이 켜진 창문은 종이 빛을 남겨 두었어요.",
     },
     facts: [
       ["구성", "1장, 창문 12개"],
@@ -207,7 +205,7 @@ export const items: SampleItem[] = [
     category: "tape",
     price: 4500,
     description:
-      "집들이 끊기지 않고 이어지는 테이프예요. 50cm마다 같은 그림이 다시 나와요.",
+      "폭 20mm, 길이 7m의 마스킹테이프입니다. 골목 그림이 50cm마다 반복됩니다.",
     images: ["alley-tape.webp", "desk-parcel.webp"],
     facts: [["크기", "폭 20mm, 길이 7m"], ["무늬 길이", "50cm"], ...paper],
   },
@@ -217,13 +215,13 @@ export const items: SampleItem[] = [
     category: "note",
     price: 11000,
     description:
-      "이층 창가 책상을 그린 도톰한 노트예요. 펼치면 끝까지 평평하게 눕혀져요.",
+      "펼치면 평평하게 놓이는 B6 노트입니다. 144쪽의 미색 내지는 무지와 모눈 중에서 고를 수 있습니다.",
     images: ["desk-note.webp", "desk-paper.webp"],
     options: [{ name: "내지", values: ["무지", "모눈"] }],
     memo: {
       image: "art-desk-window.webp",
       title: "00:30",
-      text: "제 책상이에요. 노트가 쌓이면 새 노트를 사고 싶어지고, 새 노트를 사면 또 쌓여요.",
+      text: "한밤 엽서 세트의 이층 책상을 노트 표지에도 담았어요.",
     },
     facts: [
       ["크기", "B6, 128 × 182mm"],
@@ -238,12 +236,12 @@ export const items: SampleItem[] = [
     category: "postcard",
     price: 9000,
     description:
-      "계단 골목, 이층 책상, 세탁소, 가로등. 자정을 넘긴 네 장이에요.",
+      "계단 골목과 이층 책상, 세탁소, 가로등을 그린 엽서 4장에 종이 봉투를 더했습니다.",
     images: ["midnight-postcards.webp", "desk-window.webp"],
     memo: {
       image: "art-laundry.webp",
       title: "01:20",
-      text: "네 장 모두 파란 볼펜을 가장 많이 쓴 그림이에요. 한 자루를 다 쓰고 새 심으로 바꿨어요.",
+      text: "23시 15분 계단 골목에서 시작해 자정을 지나 2시 40분 가로등까지 이어집니다.",
     },
     facts: [
       ["구성", "엽서 4장, 종이 봉투"],
@@ -257,14 +255,15 @@ export const items: SampleItem[] = [
     name: "목욕탕 포스터",
     category: "poster",
     price: 15000,
-    description: "동네에서 가장 키가 큰 굴뚝이에요. 세로로 긴 벽에 잘 맞아요.",
+    description:
+      "목욕탕 굴뚝을 세로로 길게 그린 포스터입니다. A3와 A2 두 크기 중에서 고를 수 있습니다.",
     images: ["chimney-poster.webp", "desk-wall.webp"],
     options: [{ name: "크기", values: ["A3", "A2"] }],
     extra: { A2: 9000 },
     memo: {
       image: "art-bathhouse.webp",
       title: "22:00",
-      text: "마지막 손님이 나가고 물을 빼는 시간이에요. 굴뚝에서 김이 가늘게 올라와요.",
+      text: "저녁 엽서 세트의 마지막 장을 큰 판형으로도 볼 수 있어요.",
     },
     facts: [["종이", "매트지 200g"], ...paper],
     table: posterSizes,
@@ -274,12 +273,12 @@ export const items: SampleItem[] = [
     name: "화분 스티커",
     category: "sticker",
     price: 4500,
-    description: "골목에 내놓은 화분 열 개를 모은 스티커예요.",
+    description: "골목 화분 10개를 하나씩 떼어 쓰는 반투명 종이 스티커입니다.",
     images: ["pots-sticker.webp", "desk-pens.webp"],
     memo: {
       image: "art-plant-window.webp",
       title: "03:10",
-      text: "이 집은 창문이 온통 잎이에요. 사람은 한 번도 못 봤는데 화분은 늘 물이 촉촉해요.",
+      text: "화분이 가득한 창문은 새벽 엽서 세트의 첫 장에도 나와요.",
     },
     facts: [
       ["구성", "1장, 화분 10개"],
@@ -293,12 +292,13 @@ export const items: SampleItem[] = [
     name: "세탁소 엽서",
     category: "postcard",
     price: 2500,
-    description: "한 장씩 고르고 싶은 분을 위한 낱장 엽서예요.",
+    description:
+      "세탁소 그림만 낱장으로 고를 수 있습니다. 미색 종이에 105 × 148mm 크기로 인쇄했습니다.",
     images: ["laundry-postcard.webp", "desk-window.webp"],
     memo: {
       image: "art-laundry.webp",
       title: "01:20",
-      text: "주인은 퇴근했고 셔츠만 줄지어 있어요. 셔츠마다 어깨가 조금씩 달라요.",
+      text: "한밤 엽서 세트의 세 번째 그림입니다.",
     },
     facts: [["크기", "105 × 148mm"], ["종이", "미색 300g"], ...paper],
   },
@@ -308,13 +308,13 @@ export const items: SampleItem[] = [
     category: "poster",
     price: 38000,
     description:
-      "저녁부터 새벽까지 이어 그린 동네를 한 장에 담았어요. 가로 120cm라 책상 위 벽을 다 채워요.",
+      "저녁부터 새벽까지 한 동네를 이어 그린 가로 120cm 포스터입니다. 주문 수량만큼 인쇄해 지관에 담아 보냅니다.",
     images: ["long-night-poster.webp"],
     rounds: [{ days: [-3, 9, 12, 18, 21], limit: 2 }],
     memo: {
-      image: "hand.webp",
-      title: "그리는 데 다섯 달",
-      text: "종이를 이어 붙이면서 그렸어요. 왼쪽 끝은 여섯 시 사십 분이고 오른쪽 끝은 첫차가 오는 시간이에요.\n\n길어서 한 번에 찍어 두지 않고 주문받은 만큼만 인쇄해요.",
+      image: "night-1.webp",
+      title: "18:40 — 05:20",
+      text: "왼쪽 끝은 저녁 6시 40분, 오른쪽 끝은 첫차가 오는 새벽 5시 20분이에요.",
     },
     facts: [
       ["크기", "1200 × 200mm"],
@@ -329,13 +329,13 @@ export const items: SampleItem[] = [
     category: "note",
     price: 24000,
     description:
-      "날짜 칸이 없는 하루 한 쪽 일기장이에요. 천으로 싼 표지에 첫차 그림을 붙였어요.",
+      "원하는 날부터 하루 한 쪽씩 쓰는 일기장입니다. 날짜는 인쇄하지 않고, 면으로 감싼 표지에 첫차 그림을 붙였습니다.",
     images: ["dawn-diary.webp"],
     rounds: [{ days: [-6, 5, 8, 15, 18] }],
     memo: {
       image: "art-first-bus.webp",
       title: "05:20",
-      text: "저는 늦게 자는 날에만 일기를 써요. 그래서 날짜 칸을 뺐어요. 비워 둔 날이 보이면 쓰기 싫어지더라고요.\n\n시간을 적는 자리만 맨 위에 작게 남겼어요.",
+      text: "쪽마다 맨 위에 시간을 적는 작은 칸이 있어요. 며칠을 건너뛰어도 다음 쪽부터 이어 쓰면 됩니다.",
     },
     facts: [
       ["크기", "A5, 148 × 210mm"],
@@ -351,13 +351,13 @@ export const items: SampleItem[] = [
     category: "postcard",
     price: 9000,
     description:
-      "화분 창문, 첫 빵, 자전거, 첫차. 해가 뜨기 직전의 네 장이에요.",
+      "화분 창문부터 첫차까지, 새벽 골목을 그린 엽서 4장과 종이 봉투를 담았습니다.",
     images: ["dawn-postcards.webp", "desk-window.webp"],
     rounds: [{ days: [4, 14, 17, 22, 25] }],
     memo: {
       image: "art-bakery.webp",
       title: "04:00",
-      text: "빵집이 제일 먼저 불을 켜요. 이 시간에 깨어 있으면 하루가 끝난 건지 시작한 건지 헷갈려요.",
+      text: "3시 10분 화분 창문, 4시 첫 빵, 4시 50분 자전거, 5시 20분 첫차 순서예요.",
     },
     facts: [
       ["구성", "엽서 4장, 종이 봉투"],
@@ -372,20 +372,20 @@ export const items: SampleItem[] = [
     category: "poster",
     price: 18000,
     description:
-      "멀리 다리를 건너는 첫차예요. 해가 뜨기 전의 하늘을 넓게 비워 뒀어요.",
+      "첫차가 다리를 건너는 새벽을 매트지에 인쇄합니다. 크기는 A3와 A2 두 가지입니다.",
     images: ["first-bus-poster.webp"],
     options: [{ name: "크기", values: ["A3", "A2"] }],
     extra: { A2: 9000 },
     rounds: [
       {
         days: [-20, -8, -4, 5, 8],
-        note: "파란색을 한 번 더 맞추고 인쇄를 시작했어요.",
+        note: "파란색을 다시 맞춰 인쇄를 시작했습니다.",
       },
     ],
     memo: {
       image: "art-first-bus.webp",
       title: "05:20",
-      text: "버스에는 아무도 타지 않았어요. 해는 짧은 선을 둥글게 모아서 그렸고, 가까이서 보면 해가 아니라 선만 보여요.",
+      text: "둥근 해를 짧은 선으로 그렸어요. 같은 그림을 새벽 일기장 표지와 새벽 엽서 세트에도 담았습니다.",
     },
     facts: [["종이", "매트지 200g"], ...paper],
     table: posterSizes,
@@ -396,13 +396,13 @@ export const items: SampleItem[] = [
     category: "sticker",
     price: 6000,
     description:
-      "의자, 스탠드, 자전거, 우편함. 밤에만 눈에 띄는 물건을 두 장에 모았어요.",
+      "의자, 스탠드, 자전거, 우편함 등 물건 10종을 반투명 종이 스티커 두 장에 담았습니다.",
     images: ["night-things-sticker.webp"],
     rounds: [{ days: [-27, -14, -10, -1, 3] }],
     memo: {
       image: "art-bicycle.webp",
       title: "04:50",
-      text: "자전거는 늘 같은 벽에 기대 있어요. 짐칸에 실린 것만 날마다 달라요.",
+      text: "자전거 그림은 새벽 엽서 세트의 세 번째 장에서도 볼 수 있어요.",
     },
     facts: [
       ["구성", "2장, 물건 10개"],
@@ -417,7 +417,7 @@ export const items: SampleItem[] = [
     category: "tape",
     price: 5000,
     description:
-      "불 켜진 창문이 띄엄띄엄 이어지는 테이프예요. 편지 봉투를 닫을 때 써 보세요.",
+      "편지 봉투에 붙이기 좋은 폭 15mm 마스킹테이프입니다. 창문 그림이 40cm마다 반복됩니다.",
     images: ["window-tape.webp"],
     rounds: [{ days: [-34, -21, -17, -6, -1] }],
     facts: [["크기", "폭 15mm, 길이 7m"], ["무늬 길이", "40cm"], ...paper],
@@ -497,7 +497,7 @@ export const banners: {
 
 export const sections: { title: string; image?: string; items: string[] }[] = [
   {
-    title: "새로 나온 것",
+    title: "새로 나온 상품",
     items: [
       "stair-note",
       "lamp-poster",
@@ -560,7 +560,7 @@ export const artworks: {
     image: "art-desk-window.webp",
     hour: "00:30",
     title: "이층 책상",
-    text: "제 자리예요. 의자는 잠깐 비웠어요.",
+    text: "한밤 엽서 세트의 두 번째 그림.",
     items: ["desk-note", "midnight-postcards"],
   },
   {
@@ -602,7 +602,7 @@ export const artworks: {
     image: "art-first-bus.webp",
     hour: "05:20",
     title: "첫차",
-    text: "이제 자러 갈 시간이에요.",
+    text: "새벽 엽서 세트의 마지막 장.",
     items: ["first-bus-poster", "dawn-diary"],
   },
 ];
@@ -611,12 +611,11 @@ export const artworks: {
 export const creator = {
   name: "이서",
   headline: "모두 잠든 시간에 그려요.",
-  text: "낮에는 전화도 오고 택배도 와서 선이 자꾸 끊겨요. 그래서 밤 열한 시쯤 스탠드를 켜고 앉아요. 새벽까지 창문 서너 개를 그리면 잘한 날이에요.\n\n0.2mm 펜으로 테두리를 긋고 파란 볼펜으로 어두운 곳을 채워요. 불 켜진 창문은 칠하지 않아요. 종이를 그대로 두면 밤에 그 자리만 밝아 보이더라고요.\n\n인쇄부터 포장까지 혼자 해요. 새로 만드는 것은 먼저 주문을 받고 그만큼만 찍어요. 어디까지 왔는지는 예약 판매 화면에 적어 둘게요.",
-  image: "hand.webp",
-  phone: "hand-phone.webp",
+  text: "저녁 6시 40분 옥상 빨래부터 새벽 5시 20분 첫차까지, 동네의 밤을 열두 장에 그렸어요. 네 장씩 묶어 저녁, 한밤, 새벽 엽서 세트로 만들었습니다.\n\n0.2mm 펜으로 윤곽을 긋고 파란 볼펜으로 어두운 곳을 채워요. 불 켜진 창문은 종이 빛을 그대로 남겨 둡니다.\n\n예약 상품은 주문 수량에 맞춰 인쇄합니다. 예약 판매에서 상품별 인쇄와 포장 일정, 발송 예정일을 확인할 수 있습니다.",
+  image: "",
+  phone: "",
   second: "desk-lamp.webp",
-  links: [{ label: "Instagram", url: "https://www.instagram.com/" }],
+  links: [],
 };
 
-export const detailNotice =
-  "견본 상품이에요. 그림, 사진, 값, 재고를 실제 상품으로 바꿔 주세요.";
+export const detailNotice = "";

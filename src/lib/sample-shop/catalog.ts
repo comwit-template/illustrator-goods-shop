@@ -193,9 +193,9 @@ function homeAt(now: number): StorefrontView {
       headline: creator.headline,
       text: creator.text,
       links: creator.links,
-      image: picture(creator.image),
-      phoneImage: picture(creator.phone),
-      second: picture(creator.second),
+      ...(creator.image ? { image: picture(creator.image) } : {}),
+      ...(creator.phone ? { phoneImage: picture(creator.phone) } : {}),
+      ...(creator.second ? { second: picture(creator.second) } : {}),
     },
     artworks: artworks.map(({ image, items, ...artwork }) => ({
       ...artwork,

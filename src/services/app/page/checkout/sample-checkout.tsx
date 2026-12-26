@@ -16,9 +16,10 @@ export function SampleCheckout() {
     cart: shopper ? s.cart.load(shopper.id) : s.cart,
     cartActions: s.actions,
   }));
-  const { actions, pending } = useCheckout((s) => ({
+  const { actions, pending, error } = useCheckout((s) => ({
     actions: s.actions,
     pending: s.isSaving,
+    error: s.error,
   }));
   // 장바구니는 이 브라우저에만 있으므로 서버가 그린 첫 화면과 맞춘 다음에 그린다.
   const hydrated = useHydrated();
@@ -34,9 +35,10 @@ export function SampleCheckout() {
       <h1 className="shop-page-title">주문서</h1>
       <OrderLines cart={cart.data} />
       <p className="bg-muted p-4 text-body-sm">
-        견본 상점이라 실제로 결제되거나 배송되지 않아요. 주문은 이 브라우저에만
-        남아요.
+        견본 주문은 이 브라우저에만 저장합니다. 실제 주문을 접수하거나
+        결제·배송하지 않습니다.
       </p>
+      {error && <p role="alert">{error}</p>}
       <Button
         className="w-full"
         size="lg"

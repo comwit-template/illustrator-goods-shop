@@ -22,14 +22,24 @@ export default function About() {
 }
 function Creator() {
   const creator = useCatalog((s) => s.home.suspend()).data?.creator;
-  if (!creator || (!creator.text && !creator.headline))
+  if (
+    !creator ||
+    (!creator.text &&
+      !creator.headline &&
+      !creator.name &&
+      !creator.image &&
+      !creator.phoneImage &&
+      !creator.second &&
+      !creator.links.length)
+  )
     return <EmptyState title="아직 소개가 없어요." />;
   const [first, ...rest] = creator.text.split(/\n{2,}/);
   return (
     <article className="sh-about">
       <ArtistPhoto creator={creator} eager />
       <div>
-        <h1>{creator.headline || creator.name}</h1>
+        {creator.name && creator.headline && <p>작가 {creator.name}</p>}
+        <h1>{creator.headline || creator.name || "작가 소개"}</h1>
         <p>{first}</p>
         {creator.links.length > 0 && (
           <ul>
@@ -43,7 +53,7 @@ function Creator() {
           </ul>
         )}
       </div>
-      {rest.length > 0 && (
+      {(rest.length > 0 || creator.second) && (
         <div className="sh-about-rest">
           <div>
             {rest.map((paragraph) => (

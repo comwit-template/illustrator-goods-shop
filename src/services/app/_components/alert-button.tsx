@@ -61,10 +61,10 @@ export function AlertButton({
         aria-label={`${product.name} 알림 신청 취소`}
         onClick={() => void alerts.actions.cancel(product.id)}
       >
-        <CheckIcon /> 알림 신청했어요
+        <CheckIcon /> {sampleShop ? "체험 취소" : "알림 신청 취소"}
       </Button>
     );
-  const title = "다음 예약이 열리면 알려 드려요";
+  const title = sampleShop ? "예약 알림 체험" : "다음 예약 시작 알림";
   const form = <AlertForm product={product} onDone={() => setOpen(false)} />;
   return (
     <>
@@ -134,7 +134,9 @@ function AlertForm({
         <Input
           name="phone"
           inputMode="tel"
-          autoComplete="tel"
+          autoComplete={sampleShop ? "off" : "tel"}
+          readOnly={sampleShop}
+          defaultValue={sampleShop ? "010-0000-0000" : undefined}
           placeholder="010-0000-0000"
           required
         />
@@ -146,17 +148,18 @@ function AlertForm({
           onCheckedChange={(value) => setAgreed(value === true)}
         />
         <span>
-          이 상품의 예약이 열릴 때 문자 한 번을 보내는 데 번호를 쓰는 것에
-          동의해요. 보낸 뒤에는 번호를 지워요.
+          다음 예약 시작 알림 문자 1회 발송을 위한 휴대폰 번호 이용에
+          동의합니다. 발송 후 번호를 삭제합니다.
         </span>
       </label>
       {sampleShop && (
         <p className="text-caption text-muted-foreground">
-          견본 상점이라 문자가 가지 않고 번호도 저장하지 않아요.
+          체험용 번호로 신청 내역만 이 브라우저에 남깁니다. 번호를 저장하거나
+          문자를 보내지 않습니다.
         </p>
       )}
       <Button type="submit" size="lg" disabled={!agreed || alerts.busy}>
-        알림 신청하기
+        {sampleShop ? "알림 신청 체험하기" : "알림 신청하기"}
       </Button>
     </form>
   );

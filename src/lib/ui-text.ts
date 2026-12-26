@@ -200,7 +200,7 @@ export const adminText = {
 export const storefrontText = {
   allCategories: "전체",
   allProducts: "상품",
-  readyOnly: "바로 보내는 것만",
+  readyOnly: "바로 발송 상품만",
   categories: "상품 카테고리",
   searchProducts: "상품 검색",
   search: "검색",

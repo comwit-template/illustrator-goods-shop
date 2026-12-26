@@ -166,17 +166,17 @@ export function stepsOf(round: RoundView, now: number): StepView[] {
 /** 진행표 위에 적는 한 문장. */
 export function stepSentence(round: RoundView, now: number): string {
   const step = stepAt(round, now);
-  if (!step) return `${momentLabel(round.opensAt, now)}부터 주문을 받아요`;
+  if (!step) return `예약 시작 ${momentLabel(round.opensAt, now)}`;
   if (step === "order")
     return now < time(round.closesAt)
       ? round.soldOut
-        ? "이번 수량이 모두 찼어요"
-        : `${momentLabel(round.closesAt, now)}까지 주문을 받아요`
-      : "주문을 마치고 인쇄를 준비해요";
+        ? "예약 수량 마감"
+        : `예약 마감 ${momentLabel(round.closesAt, now)}`
+      : "예약 마감 · 인쇄 준비 중";
   return {
-    print: "지금 인쇄하고 있어요",
-    pack: "지금 포장하고 있어요",
-    ship: "차례로 보내고 있어요",
+    print: "인쇄 중",
+    pack: "포장 중",
+    ship: "순차 발송 중",
   }[step];
 }
 /** 인쇄에 들어가기 전, 연락만 하면 바로 취소되는 마지막 날. */
@@ -229,7 +229,7 @@ export function momentLabel(value: string, now: number): string {
 /** 카드와 장바구니에 붙는 한 줄. 늘 파는 상품이면 비어 있다. */
 export function saleLabel({ state, round }: Sale, now: number): string {
   if (!round) return "";
-  if (state === "open") return `예약 ${momentLabel(round.closesAt, now)} 마감`;
+  if (state === "open") return `예약 마감 ${momentLabel(round.closesAt, now)}`;
   if (state === "soon") return `${momentLabel(round.opensAt, now)} 예약 시작`;
   if (state === "soldout") return "예약 수량 마감";
   const step = stepAt(round, now);

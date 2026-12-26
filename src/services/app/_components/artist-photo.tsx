@@ -8,7 +8,8 @@ export function ArtistPhoto({
   creator: Creator;
   eager?: boolean;
 }) {
-  if (!image) return null;
+  const photo = image ?? phoneImage;
+  if (!photo) return <span className="sh-photo-empty" aria-hidden="true" />;
   return (
     <picture>
       {phoneImage && (
@@ -20,10 +21,10 @@ export function ArtistPhoto({
         />
       )}
       <img
-        src={image.url}
-        width={image.width}
-        height={image.height}
-        alt={`그림을 그리는 ${name || "작가"}의 손`}
+        src={photo.url}
+        width={photo.width}
+        height={photo.height}
+        alt={`${name || "작가"} 소개`}
         loading={eager ? "eager" : "lazy"}
       />
     </picture>

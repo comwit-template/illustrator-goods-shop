@@ -8,6 +8,8 @@ import { Skeleton } from "@/lib/components/ui/skeleton";
 import { Alert } from "@/lib/components/ui/alert";
 import {
   canBuy,
+  cancelUntil,
+  shortDay,
   formatMoney,
   parcelsOf,
   saleAt,
@@ -119,11 +121,11 @@ function CartItems({ userId }: { userId: string }) {
         </div>
         {state.busy || !ready ? (
           <Button size="lg" disabled>
-            주문하기
+            주문서 보기
           </Button>
         ) : (
           <Button asChild size="lg">
-            <Link href="/checkout">주문하기</Link>
+            <Link href="/checkout">주문서 보기</Link>
           </Button>
         )}
       </div>
@@ -165,16 +167,22 @@ function CartLine({
         </p>
         {!canBuy(sale) ? (
           <p className="sh-blocked">
-            {saleLabel(sale, now)}. 빼면 주문할 수 있어요.
+            {saleLabel(sale, now)}. 이 상품을 빼고 주문해 주세요.
           </p>
         ) : !item.purchasable ? (
           <p className="sh-blocked">
             {item.limit > 0
-              ? `${item.limit}개까지 살 수 있어요.`
-              : "지금 살 수 없는 상품이에요. 빼면 주문할 수 있어요."}
+              ? `${item.limit}개까지 구매할 수 있습니다.`
+              : "현재 구매할 수 없습니다. 이 상품을 빼고 주문해 주세요."}
           </p>
         ) : (
-          sale.round && <p>{saleLabel(sale, now)}</p>
+          sale.round && (
+            <p>
+              {saleLabel(sale, now)}
+              <br />
+              즉시 취소 기한 {shortDay(cancelUntil(sale.round))}
+            </p>
+          )
         )}
       </div>
       <Stepper

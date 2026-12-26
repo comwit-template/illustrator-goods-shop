@@ -18,7 +18,8 @@ export default function Preorder() {
       <main className="shop-section sh-preorder">
         <h1 className="shop-page-title">예약 판매</h1>
         <p className="sh-lead">
-          먼저 주문을 받고 그만큼만 만들어요. 어디까지 왔는지 여기에 적어요.
+          주문 수량에 맞춰 제작합니다. 상품별로 예약 마감 시각과 발송 예정일,
+          현재 제작 단계를 확인할 수 있습니다.
         </p>
         <Suspense fallback={<div className="shop-loading" role="status" />}>
           <Board />
@@ -30,14 +31,16 @@ export default function Preorder() {
 }
 
 const GROUPS = [
-  ["order", "지금 주문받아요"],
-  ["make", "만들고 있어요"],
-  ["soon", "곧 주문받아요"],
-  ["ship", "보내고 있어요"],
+  ["order", "예약 접수 중"],
+  ["full", "예약 수량 마감"],
+  ["make", "제작 중"],
+  ["soon", "예약 예정"],
+  ["ship", "발송 중"],
 ] as const;
 function groupOf(product: ProductView, now: number) {
   const { state, round } = saleAt(product.rounds, now);
   if (!round || state === "soon") return "soon";
+  if (state === "soldout") return "full";
   if (state !== "closed") return "order";
   return stepAt(round, now) === "ship" ? "ship" : "make";
 }
@@ -66,7 +69,7 @@ function Board() {
               <div className="sh-row-action">
                 {canBuy(saleAt(product.rounds, now)) ? (
                   <Button asChild size="lg">
-                    <Link href={`/products/${product.id}`}>예약하기</Link>
+                    <Link href={`/products/${product.id}`}>상품 상세 보기</Link>
                   </Button>
                 ) : (
                   <AlertButton product={product} />

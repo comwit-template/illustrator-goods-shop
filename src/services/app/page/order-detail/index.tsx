@@ -1,7 +1,7 @@
 "use client";
 import {
   cancelUntil,
-  longDay,
+  shortDay,
   parcelsOf,
   stepAt,
   type OrderView,
@@ -64,19 +64,23 @@ export default function OrderDetail({ orderId }: { orderId: string }) {
           <dd>{order.shippingLabel}</dd>
         </div>
         <div data-total>
-          <dt>총 결제금액</dt>
+          <dt>{order.status === "sample" ? "견본 주문 합계" : "주문 합계"}</dt>
           <dd>{order.totalLabel}</dd>
         </div>
-        <div>
-          <dt>배송지</dt>
-          <dd>
-            {order.address.address} {order.address.detail}
-          </dd>
-        </div>
+        {order.status !== "sample" && (
+          <div>
+            <dt>배송지</dt>
+            <dd>
+              {order.address.address} {order.address.detail}
+            </dd>
+          </div>
+        )}
       </dl>
       {cancelDay && cancelDay >= kstDay(new Date(now)) && (
         <p className="sh-cancel">
-          예약 상품은 {longDay(cancelDay)}까지 연락 주시면 바로 취소돼요.
+          예약 상품 전체 즉시 취소 기한 {shortDay(cancelDay)}
+          {order.status !== "sample" &&
+            " · 기한 안에 연락하시면 바로 취소할 수 있습니다."}
         </p>
       )}
       {state.error && <Alert tone="destructive">{state.error}</Alert>}

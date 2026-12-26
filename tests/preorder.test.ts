@@ -92,7 +92,7 @@ describe("열리고 닫히는 시각", () => {
         saleAt([january], at("2027-01-08", "00:10")),
         at("2027-01-08", "00:10"),
       ),
-    ).toBe("예약 오늘 23:59 마감");
+    ).toBe("예약 마감 오늘 23:59");
     expect(saleLabel(saleAt([february], now), now)).toBe(
       "2.01 (월) 10:00 예약 시작",
     );
@@ -165,9 +165,7 @@ describe("제작 단계", () => {
     expect(stepAt(late, at("2027-01-05", "12:00"))).toBe("order");
     // 발송하기로 한 날이 지나도 인쇄가 끝나지 않았으면 인쇄에 머문다.
     expect(stepAt(late, at("2027-01-25", "12:00"))).toBe("print");
-    expect(stepSentence(late, at("2027-01-25", "12:00"))).toBe(
-      "지금 인쇄하고 있어요",
-    );
+    expect(stepSentence(late, at("2027-01-25", "12:00"))).toBe("인쇄 중");
     // 일찍 끝나면 날짜보다 먼저 넘어간다.
     const early = { ...january, step: "ship" as const };
     expect(stepAt(early, at("2027-01-09", "09:00"))).toBe("ship");

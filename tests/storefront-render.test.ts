@@ -64,3 +64,33 @@ it("진열을 만들지 않았으면 바로 보내는 상품을 그림 아래에
   state.home = { ...empty(), latest };
   expect(names(render(), latest)[0]).toBeGreaterThan(0);
 });
+
+it("예약 중인 상품 중 마감이 가장 가까운 상품만 첫 진열 위에 표시한다", () => {
+  const { home } = sampleData;
+  state.home = { ...home, preorders: [...home.preorders].reverse() };
+  const html = render();
+  expect(html).toMatch(/class="sh-next"[^>]*href="\/products\/dawn-diary"/);
+  expect(html.indexOf("sh-next")).toBeLessThan(html.indexOf("sh-card-name"));
+  state.home = { ...home, preorders: [] };
+  expect(render()).not.toContain("sh-next");
+});
+
+it("작가 사진을 등록하거나 제거해도 소개와 사진 자리가 남는다", () => {
+  const { home } = sampleData;
+  const creator = home.creator!;
+  const image = home.banners[0].image;
+  const phoneImage = home.banners[1].image;
+  state.home = home;
+  expect(render()).toContain('class="sh-photo-empty" aria-hidden="true"');
+  state.home = { ...home, creator: { ...creator, image, phoneImage } };
+  const hand = render().split('class="sh-hand"')[1];
+  expect(hand).toContain(image.url);
+  expect(hand).toContain(phoneImage.url);
+  expect(hand).not.toContain("sh-photo-empty");
+  state.home = {
+    ...home,
+    creator: { ...creator, image: undefined, phoneImage: undefined },
+  };
+  expect(render()).toContain("sh-photo-empty");
+  expect(render()).toContain(creator.headline);
+});

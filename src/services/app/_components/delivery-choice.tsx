@@ -28,7 +28,7 @@ export function DeliveryChoice({
     [
       "together",
       "한 번에 받기",
-      `모두 모아 ${day(parcelsOf(cart.items, "together")[0].shipsOn)}에 보내요`,
+      `발송 예정일 ${day(parcelsOf(cart.items, "together")[0].shipsOn)}`,
     ],
     [
       "split",
@@ -40,7 +40,7 @@ export function DeliveryChoice({
   ];
   return (
     <section className="sh-delivery" aria-labelledby="delivery-title">
-      <h2 id="delivery-title">어떻게 받을까요?</h2>
+      <h2 id="delivery-title">배송 방법</h2>
       <RadioGroup
         value={cart.delivery}
         disabled={disabled}
@@ -65,6 +65,6 @@ export function DeliveryChoice({
     </section>
   );
 }
-/** 상자 이름. 예: '바로 보내요', '1.11 (월) 발송 예정' */
+/** 상자 이름. 예: '바로 발송', '1.11 (월) 발송 예정' */
 export const parcelTitle = (shipsOn: string | null) =>
-  shipsOn ? `${day(shipsOn)} 발송 예정` : "바로 보내요";
+  shipsOn ? `발송 예정일 ${day(shipsOn)}` : "바로 발송";
